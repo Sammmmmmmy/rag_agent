@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 
 const iconProps = {
   width: 20,
@@ -76,7 +76,19 @@ const navItems = [
   { to: '/trace', label: '轨迹', icon: <TraceIcon />, end: false },
 ];
 
+function currentSection(pathname: string): string {
+  if (pathname.startsWith('/kb')) {
+    return '知识库';
+  }
+  if (pathname.startsWith('/trace')) {
+    return '轨迹';
+  }
+  return '问答';
+}
+
 export function AppShell() {
+  const location = useLocation();
+  const section = currentSection(location.pathname);
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -103,14 +115,30 @@ export function AppShell() {
         <div className="sidebar-foot">
           <p className="sidebar-promise">
             <span className="sidebar-dot" />
-            只依据已导入文档
+            本地知识库
           </p>
-          <p className="sidebar-note">本地运行 · 无登录</p>
+          <p className="sidebar-note">文档保存在本机</p>
         </div>
       </aside>
-      <main className="main">
-        <Outlet />
-      </main>
+        <div className="workspace">
+          <header className="topbar">
+            <div className="topbar-crumb">
+              <span className="topbar-root">工作台</span>
+              <span className="topbar-divider" aria-hidden="true">/</span>
+              <span className="topbar-current">{section}</span>
+            </div>
+            <div className="topbar-actions">
+              <span className="topbar-status">
+                <span className="topbar-status-dot" aria-hidden="true" />
+                仅依据已导入文档
+              </span>
+              <span className="topbar-badge">本地运行</span>
+            </div>
+          </header>
+          <main className="main">
+            <Outlet />
+          </main>
+        </div>
     </div>
   );
 }

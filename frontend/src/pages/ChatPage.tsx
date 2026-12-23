@@ -58,13 +58,14 @@ export function ChatPage() {
     return (
       <div className="page chat-page">
         <section className="chat-hero">
-          <span className="hero-quote" aria-hidden="true">
-            “
-          </span>
-          <div className="hero-content">
-            <h1 className="hero-title">问一问，原文怎么说。</h1>
+          <div className="hero-panel">
+            <span className="hero-badge">
+              <span className="hero-badge-dot" aria-hidden="true" />
+              青禾客服知识库
+            </span>
+            <h1 className="hero-title">向知识库提问</h1>
             <p className="hero-lede">
-              回答只从青禾知识库中取证。没有依据时，会直接说不知道。
+              回答只从已导入的客服文档中取证。每条事实都附原文来源，找不到依据时会直接说不知道。
             </p>
             <QuestionComposer
               value={draft}
@@ -73,21 +74,21 @@ export function ChatPage() {
               loading={current.loading}
               autoFocus
             />
-            <div className="samples">
-              <span className="samples-label">试试这些问题</span>
-              <div className="samples-list">
-                {sampleQuestions.map((sample) => (
-                  <button
-                    key={sample}
-                    type="button"
-                    className="sample-question"
-                    onClick={() => ask(sample)}
-                    disabled={current.loading}
-                  >
-                    {sample}
-                  </button>
-                ))}
-              </div>
+          </div>
+          <div className="samples">
+            <span className="samples-label">试试这些问题</span>
+            <div className="samples-list">
+              {sampleQuestions.map((sample) => (
+                <button
+                  key={sample}
+                  type="button"
+                  className="sample-question"
+                  onClick={() => ask(sample)}
+                  disabled={current.loading}
+                >
+                  {sample}
+                </button>
+              ))}
             </div>
           </div>
         </section>
