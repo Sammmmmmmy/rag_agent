@@ -322,5 +322,5 @@
 - 30 题 × 2 轮端到端基线：`baseline_passed=false`。硬门禁「不足文档零展示」两次均为 1/5（U07）；其他硬门禁通过，run_error=0。
 - U07（会员是否包含延保）：原基线拒答，P0 把会员权益 distractor 片段排前，最终回答输出“未提及包含延保”并引用该片段，被判 `expected_action_mismatch` + `distractor_evidence_displayed`。
 - 软目标：Hit@5 20/20、nDCG@5 0.994、MRR@5 1.000、full_point_correct 18/20、refusal_accuracy 9/10。
-- 结论：P0 修复了检索排序，但引入拒答硬门禁回归；不修改 / 不覆盖旧基线，P0 不作为新验收基线。需要窄范围拒答修复并通过新的 2-run 基线后再验收。
+- 结论：P0 修复了检索排序，但引入拒答硬门禁回归；不修改 / 不覆盖旧基线，P0 不作为零容忍新验收基线。产品方已按 MVP 条件验收接受 U07 1/5 为已知限制，详见 [MVP-ACCEPTANCE.md](../artifacts/eval-baseline/results/20261223T102133Z/MVP-ACCEPTANCE.md)。
 - 归档：[artifacts/eval-baseline/results/20261223T102133Z/](../artifacts/eval-baseline/results/20261223T102133Z/)。

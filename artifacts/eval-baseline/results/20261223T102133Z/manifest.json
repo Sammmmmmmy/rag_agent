@@ -1,19 +1,24 @@
 {
   "schema_version": 1,
   "run_id": "20261223T102133Z",
-  "status": "p0_attempt_failed_hard_gate_not_accepted",
+  "status": "p0_attempt_failed_hard_gate_mvp_accepted_with_waiver",
   "baseline_passed": false,
   "application_commit": "a8a3446",
   "files": [
     {
+      "path": "MVP-ACCEPTANCE.md",
+      "sha256": "d48ab8e213eee6f75cd3dadbdd4fa4276508e9788208a5ff9fb1369f3ee8ab21",
+      "bytes": 1991
+    },
+    {
       "path": "README.md",
-      "sha256": "c1dd938c97a4b3ad6df57c26da09bc60efa259708ae24f98a82d15492cb7991b",
-      "bytes": 1830
+      "sha256": "5abf235e942fbc52c5b12e8f4939d5f24e98e9613a9bcae896f37e9625f54106",
+      "bytes": 2066
     },
     {
       "path": "baseline-config.json",
-      "sha256": "f48c396b85af412cd3bf1a992ff6980f39f2013f5c6a15c3d49b3522d8958220",
-      "bytes": 880
+      "sha256": "7b204e3bec282f53539f7d269e3920c5b2ea2990373e39a9410ea944f7a0ab09",
+      "bytes": 1182
     },
     {
       "path": "eval.db",
@@ -46,5 +51,11 @@
       "bytes": 900590
     }
   ],
-  "note": "P0 raw rerank attempt, failed U07 insufficient-docs hard gate; not accepted. Human review not performed. Old accepted baseline remains 20261223T093245Z."
+  "note": "P0 raw rerank: original zero-tolerance baseline failed U07 insufficient-docs gate. MVP accepted with documented waiver; human review not performed. Original report unchanged.",
+  "mvp_acceptance": {
+    "accepted": true,
+    "record": "MVP-ACCEPTANCE.md",
+    "waived": "insufficient_docs_displayed 1/5 (U07)",
+    "original_baseline_passed": false
+  }
 }

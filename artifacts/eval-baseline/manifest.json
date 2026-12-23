@@ -7,8 +7,8 @@
   "artifacts": [
     {
       "path": "README.md",
-      "sha256": "6c6584b6df97eea2fc891b8470e4ebcf2af3a5a5d2ecc1911fff57c95aa80d56",
-      "bytes": 2390
+      "sha256": "323714f6d0276c5543b0c015e7413fb8200f996e391602113e539b54af93fd1d",
+      "bytes": 2598
     },
     {
       "path": "baseline-config.json",
@@ -48,7 +48,7 @@
   ],
   "plan": {
     "path": "../docs/eval-baseline-plan.md",
-    "sha256": "4931a4db9d78f2f72e4eef02395e8836e201b1f9b9869bcdcd1b00e1c81fbb17"
+    "sha256": "bfeaa24d0fa7070e0b40cce07598064abadba94d27db214eb5239b2357dc967e"
   },
   "note": "Automated baseline completed; human review passed; soft targets hit_at_5/ndcg_at_5/mrr_at_10 missed. Results and review summaries are under results/20261223T093245Z/."
 }

@@ -1,6 +1,6 @@
 {
   "application_commit": "a8a3446",
-  "status": "p0_attempt_failed_hard_gate_not_accepted",
+  "status": "p0_attempt_failed_hard_gate_mvp_accepted_with_waiver",
   "eval_set_version": "1.0.0",
   "mrr_report_field": "mrr_at_5",
   "retrieval": {
@@ -26,5 +26,13 @@
     }
   },
   "human_review": "not_performed_per_request",
-  "previous_accepted_baseline": "20261223T093245Z"
+  "previous_accepted_baseline": "20261223T093245Z",
+  "mvp_acceptance": {
+    "accepted": true,
+    "type": "MVP conditional acceptance with hard-gate waiver",
+    "waived": "insufficient_docs_displayed 1/5 (U07)",
+    "human_review": "not_performed_per_request",
+    "record": "MVP-ACCEPTANCE.md",
+    "original_baseline_passed": false
+  }
 }
