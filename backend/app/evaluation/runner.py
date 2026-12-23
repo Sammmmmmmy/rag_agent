@@ -612,7 +612,7 @@ def summarize_soft_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
                 "macro_average": macro_average(ndcg_values),
                 "n_questions": len([value for value in ndcg_values if value is not None]),
             },
-            "mrr_at_10": {
+            "mrr_at_5": {
                 "macro_average": macro_average(mrr_values),
                 "n_questions": len([value for value in mrr_values if value is not None]),
                 "note": "按项目第 8 节口径，使用检索组件以原问题查询的 top-5 排名",
@@ -678,10 +678,10 @@ def _soft_target_results(soft: dict[str, Any]) -> dict[str, Any]:
             "threshold": ">=0.80",
             "passed": (retrieval["ndcg_at_5"].get("macro_average") or 0) >= 0.80,
         },
-        "mrr_at_10": {
-            "value": retrieval["mrr_at_10"].get("macro_average"),
+        "mrr_at_5": {
+            "value": retrieval["mrr_at_5"].get("macro_average"),
             "threshold": ">=0.85",
-            "passed": (retrieval["mrr_at_10"].get("macro_average") or 0) >= 0.85,
+            "passed": (retrieval["mrr_at_5"].get("macro_average") or 0) >= 0.85,
         },
         "key_point_coverage": {
             "value": answers["key_point_coverage"].get("macro_average"),
@@ -910,7 +910,7 @@ def _render_markdown(report: dict[str, Any]) -> str:
         "all_required_evidence_found",
         "hit_at_5",
         "ndcg_at_5",
-        "mrr_at_10",
+        "mrr_at_5",
         "key_point_coverage",
         "full_point_correct",
         "context_faithfulness",

@@ -171,6 +171,10 @@ def test_eval_runner_with_fake_generation_and_judge(tmp_path):
     assert len(report["metadata"]["review_sample"]) == 17
     assert report["baseline_passed"] is False
     run = report["runs"][0]
+    assert "mrr_at_5" in run["soft"]["retrieval"]
+    assert "mrr_at_10" not in run["soft"]["retrieval"]
+    assert "mrr_at_5" in run["soft_targets"]
+    assert "mrr_at_10" not in run["soft_targets"]
     assert run["hard_gate"]["unsupported_items"]["count"] == 12
     assert run["hard_gate"]["hallucinated_answers"]["count"] == 10
     assert run["hard_gate"]["citation_structure_validity"]["invalid"] == 0
