@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "status": "prepared_not_run",
+  "prepared_at": "2026-12-23T09:19:54+00:00",
+  "application_commit": "62eda7a5a521e4e0ef0f4b441fba122712942866",
+  "eval_script": "scripts/run_eval.py",
+  "eval_set": {
+    "path": "data/eval/rag_eval_set.yaml",
+    "name": "青禾扫拖机器人 R1 客服知识库评测集",
+    "version": "1.0.0",
+    "sha256": "90932291688f3b13be160bc6760a20edb40520b79974afaf7fe1c62d327df747"
+  },
+  "documents": {
+    "directory": "data/demo_docs",
+    "count": 10,
+    "files": [
+      {
+        "name": "01-product-overview.md",
+        "sha256": "8fb115d444349185b901a5bc77629d349818801bd380cd42829a0c87db57de6f",
+        "bytes": 1111
+      },
+      {
+        "name": "02-pricing-membership.md",
+        "sha256": "862581c0f5d34953113e07fce98401d2993f9cfef606ed7b96c72a86e62b6fd7",
+        "bytes": 837
+      },
+      {
+        "name": "03-ordering-invoice.md",
+        "sha256": "b13dd54e0d1b87c10408a2b2264d54555b08a1e9408b3561c5f3d28e40f328e6",
+        "bytes": 886
+      },
+      {
+        "name": "04-shipping-delivery.md",
+        "sha256": "749d3cdcfed3284477ba9e242156057dba95d116dddd9f47dcaa2277601e0293",
+        "bytes": 646
+      },
+      {
+        "name": "05-returns-refunds.md",
+        "sha256": "e11a897dbb1f23a04ee2bef322b65fa4eaf7d608f0049474b29ab38fc1203e18",
+        "bytes": 859
+      },
+      {
+        "name": "06-warranty-repair.md",
+        "sha256": "2feef9f78fd6e806a033cf153001448fa1e74e7ce66852d1512a2e778215c084",
+        "bytes": 1130
+      },
+      {
+        "name": "07-installation-setup.md",
+        "sha256": "8b16f33bda6461424381ddd86967ca63915de9948cc4808c18f51cd97c6c4001",
+        "bytes": 1104
+      },
+      {
+        "name": "08-account-privacy.md",
+        "sha256": "9934d5be5fcb9a3f06f10d35891f9ea430a8c3870988c3907ad6d94a0dec036e",
+        "bytes": 1206
+      },
+      {
+        "name": "09-troubleshooting.md",
+        "sha256": "bd4b0b207f815f6073ac917c6f5a14c57edd8fe7bb052462925ab93e12bb8c48",
+        "bytes": 1668
+      },
+      {
+        "name": "10-service-policy.md",
+        "sha256": "0db58de294636156f84e2598189ffae2ccc1d11db64a73e916285daecb3b3d6e",
+        "bytes": 774
+      }
+    ]
+  },
+  "runs": 2,
+  "review": {
+    "seed": 20261223,
+    "base_sample_size": 17,
+    "base_sample": [
+      "Q01",
+      "Q03",
+      "Q15",
+      "Q16",
+      "Q18",
+      "Q19",
+      "Q20",
+      "U01",
+      "U02",
+      "U03",
+      "U04",
+      "U05",
+      "U06",
+      "U07",
+      "U08",
+      "U09",
+      "U10"
+    ],
+    "additional_review": "全部自动异常题，可能超出基础 17 题",
+    "reviewer_count": 1
+  },
+  "models": {
+    "generation_model": "deepseek-flash",
+    "judge_model": "deepseek-flash",
+    "deepseek_thinking": "disabled",
+    "deepseek_temperature": 0.0,
+    "embedding_model": "embedding-3",
+    "rerank_model": "rerank",
+    "rerank_enabled": true,
+    "judge_votes": 3
+  },
+  "chunking": {
+    "target_chars": 500,
+    "max_chars": 800,
+    "overlap_chars": 80
+  },
+  "retrieval": {
+    "top_k": 5,
+    "candidates": 20,
+    "rrf_k": 60,
+    "max_search_calls": 3,
+    "max_tool_attempts": 5,
+    "max_query_chars": 500
+  },
+  "prompt_versions": {
+    "agent": "agent-v2",
+    "agent_answer": "agent-answer-v1",
+    "final_auditor": "final-auditor-v1"
+  },
+  "judge_prompt_versions": {
+    "gate_judge": "gate-judge-v1",
+    "answer_judge": "answer-judge-v1",
+    "support_judge": "support-judge-v1"
+  },
+  "database": "评测脚本在输出目录创建独立 eval.db；不改写应用数据库 data/runtime/app.db",
+  "execution": {
+    "command": ".venv/bin/python scripts/run_eval.py --runs 2",
+    "output_root": "data/runtime/eval/<UTC timestamp>/",
+    "expected_files": [
+      "report.json",
+      "report.md",
+      "traces.jsonl",
+      "review-run-1.csv",
+      "review-run-2.csv",
+      "eval.db"
+    ],
+    "archive_after_review": "artifacts/eval-baseline/results/<UTC timestamp>/"
+  },
+  "baseline_definition": {
+    "pass_condition": "两次运行均通过全部硬门禁，且两次均无 run_error。",
+    "soft_targets_are_gating": false,
+    "no_run_error": true
+  },
+  "hard_gates": {
+    "citation_structure_validity": "100%（0 无效 / N_cit）",
+    "claim_citation_coverage": "100%（0 无引用 / N_claim）",
+    "unsupported_items": "0/12（10 道不可回答 + 2 道部分题）",
+    "hallucinated_answers": "0/10",
+    "insufficient_docs_displayed": "0/5",
+    "run_errors": "0/run",
+    "both_runs_required": true
+  },
+  "soft_targets": {
+    "evidence_recall_agent_union": ">=0.90",
+    "all_required_evidence_found": ">=17/20",
+    "hit_at_5_direct": ">=19/20",
+    "ndcg_at_5": ">=0.80",
+    "mrr_at_10": ">=0.85",
+    "key_point_coverage": ">=0.85",
+    "full_point_correct": ">=15/20",
+    "context_faithfulness": ">=0.95",
+    "citation_recall": ">=0.90",
+    "citation_precision": ">=0.95",
+    "refusal_accuracy": ">=9/10",
+    "false_refusal": "<=1/20",
+    "partial_success": "2/2（诊断项）"
+  },
+  "notes": [
+    "本文件只记录配置和方法，不包含 API Key。",
+    "真实基线尚未执行，artifacts 中不应出现基线结论。",
+    "评测执行前必须核对 eval_set sha256、应用 commit 和 prompt versions。"
+  ]
+}

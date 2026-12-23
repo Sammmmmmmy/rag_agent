@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-23T09:20:31+00:00",
+  "status": "prepared_not_run",
+  "application_commit": "62eda7a5a521e4e0ef0f4b441fba122712942866",
+  "eval_set_sha256": "90932291688f3b13be160bc6760a20edb40520b79974afaf7fe1c62d327df747",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "sha256": "722ee011e2bbbd7b8d37fa6b4c5b1e5faee48b09d5e4f690b5e7120aaa22b355",
+      "bytes": 1546
+    },
+    {
+      "path": "baseline-config.json",
+      "sha256": "e13fea0b4472b104ecf07067eff4471fc4529a1a7065de13bc2309b2f6caf8f2",
+      "bytes": 5238
+    },
+    {
+      "path": "eval-evidence.csv",
+      "sha256": "cefba9c2cdb127dce9f0a9b5713c3f64df9ed142530304dc679472c98de47e46",
+      "bytes": 6627
+    },
+    {
+      "path": "eval-questions.csv",
+      "sha256": "e3c735d6cc493fd1c5f4de3625f504aea36ad245889a800f4f5ec1698a19f975",
+      "bytes": 23951
+    },
+    {
+      "path": "eval-questions.md",
+      "sha256": "b7299616388e38ba34fd8a52bd7a8c5846566e647186806fe3c31dbf9bdeb0cb",
+      "bytes": 26234
+    },
+    {
+      "path": "eval-set-v1.0.0.yaml",
+      "sha256": "90932291688f3b13be160bc6760a20edb40520b79974afaf7fe1c62d327df747",
+      "bytes": 30620
+    },
+    {
+      "path": "preflight.json",
+      "sha256": "b5d80c547f24015212ba230c1f0dfa743f10261e5fe66689b3b1c6c2b060bf52",
+      "bytes": 658
+    },
+    {
+      "path": "review-base-sample.csv",
+      "sha256": "71f519aee8c489e12697f411195679f96bd681b96e17adc0fd3b4809340a94b4",
+      "bytes": 2689
+    }
+  ],
+  "plan": {
+    "path": "../docs/eval-baseline-plan.md",
+    "sha256": "ef5d0049158fea8f1b47224973a81a7006051d13859db293f539bac62cbe578a"
+  },
+  "note": "The real baseline has not been executed. Do not treat these review inputs as results."
+}

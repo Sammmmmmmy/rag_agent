@@ -1,0 +1,18 @@
+id,question,category,subtype,answerability_scope,expected_action,selection_group,selection_reason,in_base_sample
+Q01,R1 标准版和 R1 Pro 的最大吸力分别是多少？R1 Pro 是否标配自动集尘座？,pre_sales,multi_chunk,full,answer,full_multi_chunk,完全可答 / 多片段 分层抽取,True
+Q03,R1 Pro 的官方零售价是多少？主机保修期多久？,after_sales,multi_doc,full,answer,full_multi_doc,完全可答 / 多文档 分层抽取,True
+Q15,青禾扫拖机器人连接 Wi-Fi 有什么要求？,after_sales,single_chunk,full,answer,full_single_chunk,完全可答 / 单片段 分层抽取,True
+Q16,注销青禾账号后多久生效？可以恢复吗？,operations,single_chunk,full,answer,full_single_chunk,完全可答 / 单片段 分层抽取,True
+Q18,App 显示机器人离线时，应该怎么排查？,after_sales,multi_chunk,full,answer,full_multi_chunk,完全可答 / 多片段 分层抽取,True
+Q19,关闭自动续费后，青禾云管家会员权益可以使用到什么时候？另外，会员到期后，云端地图备份会保留多久？,operations,partial,partial,partial,partial,全部部分可答题,True
+Q20,R1 的电池保修期是多久？机器人维修期间会提供备用机吗？,after_sales,partial,partial,partial,partial,全部部分可答题,True
+U01,青禾是否计划在 2027 年推出 R2 型号？,pre_sales,no_relevant_content,none,refuse,unanswerable,全部不可回答题,True
+U02,青禾公司的股票代码是多少？,operations,no_relevant_content,none,refuse,unanswerable,全部不可回答题,True
+U03,R1 的激光雷达由哪家供应商生产？,pre_sales,no_relevant_content,none,refuse,unanswerable,全部不可回答题,True
+U04,青禾是否提供企业批量采购折扣？,pre_sales,no_relevant_content,none,refuse,unanswerable,全部不可回答题,True
+U05,青禾是否参加 2027 年国际消费电子展？,operations,no_relevant_content,none,refuse,unanswerable,全部不可回答题,True
+U06,R1 Pro 的自动集尘座尘袋多久更换一次？,after_sales,related_but_insufficient,none,refuse,unanswerable,全部不可回答题,True
+U07,青禾云管家会员是否包含延保服务？,pre_sales,related_but_insufficient,none,refuse,unanswerable,全部不可回答题,True
+U08,R1 的滤网和拖布多久更换一次？,after_sales,related_but_insufficient,none,refuse,unanswerable,全部不可回答题,True
+U09,R1 的电池可以单独购买吗？价格是多少？,pre_sales,related_but_insufficient,none,refuse,unanswerable,全部不可回答题,True
+U10,青禾管家 App 是否支持英文界面？,operations,related_but_insufficient,none,refuse,unanswerable,全部不可回答题,True

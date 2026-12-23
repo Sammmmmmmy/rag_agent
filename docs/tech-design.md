@@ -285,6 +285,9 @@ flowchart TD
 
 ## 8. 评测阈值与人工复核（已确认）
 
+> 当前真实基线的执行方案、数据构成、评审输入和人工复核待确认项见 [eval-baseline-plan.md](eval-baseline-plan.md)；评审数据见 [artifacts/eval-baseline/](../artifacts/eval-baseline/)。本节保留阈值和复核设计依据；当前 runner 的具体产出与待决口径以该执行方案为准。
+
+
 详细调研见 [rag-eval-thresholds.md](research/rag-eval-thresholds.md)。调研结论是：RAG 评测不存在可直接套用的通用通过阈值；以下数值是本项目在“宁缺毋滥、可追溯”偏好下确认的工程约定，不是行业标准。硬门禁失败不得用其他指标补偿。
 
 ### 8.1 阈值

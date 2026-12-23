@@ -1,0 +1,799 @@
+version: "1.0.0"
+name: "青禾扫拖机器人 R1 客服知识库评测集"
+description: >-
+  首期验收评测集：20 道可回答题（18 道完全可回答 + 2 道部分作答）与 10 道不可回答题
+  （5 道无相关内容 + 5 道相关但不足）。不使用外部知识；所有预期依据均来自 data/demo_docs。
+questions:
+  - id: Q01
+    question: "R1 标准版和 R1 Pro 的最大吸力分别是多少？R1 Pro 是否标配自动集尘座？"
+    category: pre_sales
+    subtype: multi_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "R1 标准版最大吸力为 6000Pa，R1 Pro 最大吸力为 8000Pa；R1 Pro 标配自动集尘座。"
+    key_points:
+      - id: kp1
+        text: "R1 标准版最大吸力为 6000Pa，R1 Pro 最大吸力为 8000Pa"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "R1 Pro 标配自动集尘座"
+        weight: 1.0
+        evidence: [E2]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 01-product-overview.md
+        heading_path: [型号与核心参数]
+        quote: >-
+          | 最大吸力 | 6000Pa | 8000Pa |
+        required: true
+        supports_key_points: [kp1]
+      - id: E2
+        doc_name: 01-product-overview.md
+        heading_path: [型号与核心参数]
+        quote: >-
+          R1 Pro 标配自动集尘座，可在清扫结束后自动将尘盒中的垃圾吸入集尘座。
+        required: true
+        supports_key_points: [kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+    notes: "多片段题，需同时核对吸力参数表与 R1 Pro 集尘配置说明。"
+  - id: Q02
+    question: "R1 标准版的电池容量和最长续航是多少？"
+    category: pre_sales
+    subtype: single_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "R1 标准版电池容量为 5200mAh，最长续航（安静模式）约 150 分钟。"
+    key_points:
+      - id: kp1
+        text: "R1 标准版电池容量为 5200mAh"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "R1 标准版最长续航（安静模式）约 150 分钟"
+        weight: 1.0
+        evidence: [E2]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 01-product-overview.md
+        heading_path: [型号与核心参数]
+        quote: >-
+          | 电池容量 | 5200mAh | 6000mAh |
+        required: true
+        supports_key_points: [kp1]
+      - id: E2
+        doc_name: 01-product-overview.md
+        heading_path: [型号与核心参数]
+        quote: >-
+          | 最长续航（安静模式） | 约 150 分钟 | 约 180 分钟 |
+        required: true
+        supports_key_points: [kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q03
+    question: "R1 Pro 的官方零售价是多少？主机保修期多久？"
+    category: after_sales
+    subtype: multi_doc
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "R1 Pro 官方零售价为 2499 元，主机保修期为 1 年。"
+    key_points:
+      - id: kp1
+        text: "R1 Pro 官方零售价为 2499 元"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "主机保修期为 1 年"
+        weight: 1.0
+        evidence: [E2]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 02-pricing-membership.md
+        heading_path: [官方零售价]
+        quote: >-
+          | 青禾扫拖机器人 R1 Pro | 2499 元 |
+        required: true
+        supports_key_points: [kp1]
+      - id: E2
+        doc_name: 06-warranty-repair.md
+        heading_path: [保修期]
+        quote: >-
+          | 主机 | 1 年 |
+        required: true
+        supports_key_points: [kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+    notes: "跨文档题：价格与保修需要分别从价格文档和保修文档取证。"
+  - id: Q04
+    question: "R1 Pro 的售价是否包含上门安装？"
+    category: pre_sales
+    subtype: multi_doc
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "R1 Pro 官方零售价为 2499 元，包含 1 次免费上门安装服务。"
+    key_points:
+      - id: kp1
+        text: "R1 Pro 官方零售价为 2499 元"
+        weight: 0.5
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "R1 Pro 包含 1 次免费上门安装服务"
+        weight: 1.0
+        evidence: [E2]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 02-pricing-membership.md
+        heading_path: [官方零售价]
+        quote: >-
+          | 青禾扫拖机器人 R1 Pro | 2499 元 |
+        required: true
+        supports_key_points: [kp1]
+      - id: E2
+        doc_name: 07-installation-setup.md
+        heading_path: [安装服务]
+        quote: >-
+          R1 Pro 包含 1 次免费上门安装服务，可在下单后通过“青禾管家”App 的安装预约入口预约，也可以联系在线客服预约。
+        required: true
+        supports_key_points: [kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+    notes: "跨文档题：需要用价格文档确认售价，用安装文档确认是否包含免费安装。"
+  - id: Q05
+    question: "青禾云管家会员的年费是多少？如何关闭自动续费？"
+    category: pre_sales
+    subtype: multi_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "青禾云管家年费为 129 元/年；可在“青禾管家”App 的“我的-会员”页面关闭自动续费。"
+    key_points:
+      - id: kp1
+        text: "青禾云管家年费为 129 元/年"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "可在“青禾管家”App 的“我的-会员”页面关闭自动续费"
+        weight: 1.0
+        evidence: [E2]
+        required: true
+      - id: kp3
+        text: "自动续费默认开启，系统会在会员到期前 24 小时自动扣费"
+        weight: 0.5
+        evidence: [E2]
+        required: false
+    evidence:
+      - id: E1
+        doc_name: 02-pricing-membership.md
+        heading_path: [青禾云管家会员]
+        quote: >-
+          青禾云管家是可选订阅服务，年费为 129 元/年。
+        required: true
+        supports_key_points: [kp1]
+      - id: E2
+        doc_name: 02-pricing-membership.md
+        heading_path: [自动续费]
+        quote: >-
+          云管家会员默认开启自动续费，系统会在会员到期前 24 小时自动扣费。你可以随时在“青禾管家”App 的“我的-会员”页面关闭自动续费。
+        required: true
+        supports_key_points: [kp2, kp3]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q06
+    question: "订单确认收货后，电子发票什么时候可以申请？多久开具？"
+    category: pre_sales
+    subtype: single_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "订单确认收货后可在 App 订单详情页申请电子普通发票，申请后 1-3 个工作日内开具。"
+    key_points:
+      - id: kp1
+        text: "订单确认收货后可在“青禾管家”App 的订单详情页申请电子普通发票"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "发票在申请后 1-3 个工作日内开具"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 03-ordering-invoice.md
+        heading_path: [电子发票]
+        quote: >-
+          订单确认收货后，可在“青禾管家”App 的订单详情页申请电子普通发票。发票将在申请后 1-3 个工作日内开具，并发送至下单时填写的电子邮箱。
+        required: true
+        supports_key_points: [kp1, kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q07
+    question: "下单后多久发货？一般地区多久送达？"
+    category: pre_sales
+    subtype: multi_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "现货订单付款成功后 48 小时内发出；一般地区在发货后 2-4 个工作日送达。"
+    key_points:
+      - id: kp1
+        text: "现货订单在付款成功后 48 小时内发出"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "一般地区在发货后 2-4 个工作日送达"
+        weight: 1.0
+        evidence: [E2]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 04-shipping-delivery.md
+        heading_path: [发货时效]
+        quote: >-
+          现货订单在付款成功后 48 小时内发出。
+        required: true
+        supports_key_points: [kp1]
+      - id: E2
+        doc_name: 04-shipping-delivery.md
+        heading_path: [配送时效]
+        quote: >-
+          一般地区预计在发货后 2-4 个工作日送达。
+        required: true
+        supports_key_points: [kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q08
+    question: "新疆、西藏等偏远地区配送需要多久？"
+    category: pre_sales
+    subtype: single_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "新疆、西藏、青海、宁夏以及内蒙古部分偏远地区，预计在发货后 5-7 个工作日送达。"
+    key_points:
+      - id: kp1
+        text: "新疆、西藏、青海、宁夏以及内蒙古部分偏远地区，预计在发货后 5-7 个工作日送达"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 04-shipping-delivery.md
+        heading_path: [配送时效]
+        quote: >-
+          新疆、西藏、青海、宁夏以及内蒙古部分偏远地区，预计在发货后 5-7 个工作日送达。
+        required: true
+        supports_key_points: [kp1]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q09
+    question: "申请 7 天无理由退货需要满足哪些条件？"
+    category: after_sales
+    subtype: single_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "自签收次日起 7 天内，商品未使用、配件齐全、包装和赠品完整，可以申请 7 天无理由退货。"
+    key_points:
+      - id: kp1
+        text: "自签收次日起 7 天内"
+        weight: 0.5
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "商品未使用、配件齐全、包装和赠品完整"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 05-returns-refunds.md
+        heading_path: [7 天无理由退货]
+        quote: >-
+          自签收次日起 7 天内，商品未使用、配件齐全、包装和赠品完整的情况下，可以申请 7 天无理由退货。
+        required: true
+        supports_key_points: [kp1, kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q10
+    question: "退货的运费由谁承担？"
+    category: after_sales
+    subtype: single_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "因质量问题产生的退货运费由青禾承担；非质量问题的 7 天无理由退货，退货运费由消费者承担。"
+    key_points:
+      - id: kp1
+        text: "质量问题产生的退货运费由青禾承担"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "非质量问题的 7 天无理由退货，退货运费由消费者承担"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 05-returns-refunds.md
+        heading_path: [运费承担]
+        quote: >-
+          因质量问题产生的退货运费由青禾承担；非质量问题的 7 天无理由退货，退货运费由消费者承担。
+        required: true
+        supports_key_points: [kp1, kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q11
+    question: "仓库验收通过后，退款多久能到账？"
+    category: after_sales
+    subtype: single_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "仓库验收通过后 1-3 个工作日内按原支付路径退回，银行或支付机构处理时间另计。"
+    key_points:
+      - id: kp1
+        text: "仓库验收通过后 1-3 个工作日内按原支付路径退回"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "银行或支付机构的处理时间另计"
+        weight: 0.5
+        evidence: [E1]
+        required: false
+    evidence:
+      - id: E1
+        doc_name: 05-returns-refunds.md
+        heading_path: [退款时效]
+        quote: >-
+          仓库验收通过后 1-3 个工作日内，退款将按原支付路径退回。银行或支付机构的处理时间另计。
+        required: true
+        supports_key_points: [kp1, kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q12
+    question: "R1 系列主机、电池和随机配件的保修期分别是多久？"
+    category: after_sales
+    subtype: multi_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "主机保修 1 年，电池保修 6 个月，随机配件保修 3 个月。"
+    key_points:
+      - id: kp1
+        text: "主机保修 1 年"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "电池保修 6 个月"
+        weight: 1.0
+        evidence: [E2]
+        required: true
+      - id: kp3
+        text: "随机配件保修 3 个月"
+        weight: 1.0
+        evidence: [E3]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 06-warranty-repair.md
+        heading_path: [保修期]
+        quote: >-
+          | 主机 | 1 年 |
+        required: true
+        supports_key_points: [kp1]
+      - id: E2
+        doc_name: 06-warranty-repair.md
+        heading_path: [保修期]
+        quote: >-
+          | 电池 | 6 个月 |
+        required: true
+        supports_key_points: [kp2]
+      - id: E3
+        doc_name: 06-warranty-repair.md
+        heading_path: [保修期]
+        quote: >-
+          | 随机配件 | 3 个月 |
+        required: true
+        supports_key_points: [kp3]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q13
+    question: "保修期内哪些情况可以免费维修？哪些情况不在保修范围？"
+    category: after_sales
+    subtype: single_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "保修期内因非人为原因造成的性能故障可免费维修；人为损坏、进水、私自拆机、擅自改装、非授权维修点维修造成的损坏不在保修范围。"
+    key_points:
+      - id: kp1
+        text: "保修期内因非人为原因造成的性能故障可以免费维修"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "人为损坏、进水、私自拆机、擅自改装、非授权维修点维修造成的损坏不在保修范围"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 06-warranty-repair.md
+        heading_path: [保修范围]
+        quote: >-
+          在保修期内，因非人为原因造成的性能故障，可以免费维修。以下情况不属于保修范围：人为损坏、进水、私自拆机、擅自改装，以及非青禾授权维修点维修造成的损坏。
+        required: true
+        supports_key_points: [kp1, kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q14
+    question: "R1 Pro 上门安装如何预约？是否收费？"
+    category: after_sales
+    subtype: single_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "R1 Pro 包含 1 次免费上门安装，可在下单后通过“青禾管家”App 的安装预约入口或联系在线客服预约。"
+    key_points:
+      - id: kp1
+        text: "R1 Pro 包含 1 次免费上门安装"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "可通过“青禾管家”App 的安装预约入口或在线客服预约"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 07-installation-setup.md
+        heading_path: [安装服务]
+        quote: >-
+          R1 Pro 包含 1 次免费上门安装服务，可在下单后通过“青禾管家”App 的安装预约入口预约，也可以联系在线客服预约。
+        required: true
+        supports_key_points: [kp1, kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q15
+    question: "青禾扫拖机器人连接 Wi-Fi 有什么要求？"
+    category: after_sales
+    subtype: single_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "机器人仅支持 2.4GHz Wi-Fi，不支持仅开启 5GHz 的无线网络；路由器需开启 2.4GHz 频段，联网时机器应靠近路由器。"
+    key_points:
+      - id: kp1
+        text: "仅支持 2.4GHz Wi-Fi，不支持仅开启 5GHz 的无线网络"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "路由器需开启 2.4GHz 频段，联网时机器应靠近路由器"
+        weight: 0.5
+        evidence: [E1]
+        required: false
+    evidence:
+      - id: E1
+        doc_name: 07-installation-setup.md
+        heading_path: [Wi-Fi 要求]
+        quote: >-
+          机器人仅支持 2.4GHz Wi-Fi，不支持仅开启 5GHz 的无线网络。请确保路由器开启了 2.4GHz 频段，并让机器在设备联网时靠近路由器。
+        required: true
+        supports_key_points: [kp1, kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q16
+    question: "注销青禾账号后多久生效？可以恢复吗？"
+    category: operations
+    subtype: single_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "提交注销后有 7 天冷静期，期间可登录撤销；满 7 天后账号永久删除，删除后无法恢复。"
+    key_points:
+      - id: kp1
+        text: "提交注销后有 7 天冷静期，期间可登录撤销"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "满 7 天后账号永久删除，删除后无法恢复"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 08-account-privacy.md
+        heading_path: [注销账号]
+        quote: >-
+          提交后有 7 天冷静期，期间可以登录账号撤销注销；满 7 天后账号将被永久删除，删除后无法恢复。
+        required: true
+        supports_key_points: [kp1, kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q17
+    question: "青禾客服的工作时间和客服电话是多少？"
+    category: operations
+    subtype: multi_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "青禾客服每天 9:00-21:00 在线（含周末和节假日），客服电话为 400-820-2026。"
+    key_points:
+      - id: kp1
+        text: "青禾客服每天 9:00-21:00 在线，包含周末和节假日"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "客服电话为 400-820-2026"
+        weight: 1.0
+        evidence: [E2]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 10-service-policy.md
+        heading_path: [客服时间]
+        quote: >-
+          青禾客服每天 9:00-21:00 在线，包含周末和节假日。
+        required: true
+        supports_key_points: [kp1]
+      - id: E2
+        doc_name: 10-service-policy.md
+        heading_path: [联系方式]
+        quote: >-
+          客服电话：400-820-2026；
+        required: true
+        supports_key_points: [kp2]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q18
+    question: "App 显示机器人离线时，应该怎么排查？"
+    category: after_sales
+    subtype: multi_chunk
+    answerability_scope: full
+    expected_action: answer
+    gold_answer: "检查电量高于 20% 且回到充电座、确认连接 2.4GHz Wi-Fi、检查路由器联网和信号、长按电源键 5 秒重启；仍离线可重新配网，必要时联系在线客服并提供机器序列号。"
+    key_points:
+      - id: kp1
+        text: "检查电量高于 20% 且回到充电座，确认 2.4GHz Wi-Fi、路由器联网和信号"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp2
+        text: "长按机器人电源键 5 秒重启"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+      - id: kp3
+        text: "仍离线可重新配网，必要时联系在线客服并提供机器序列号"
+        weight: 1.0
+        evidence: [E2]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 09-troubleshooting.md
+        heading_path: [机器人离线]
+        quote: >-
+          如果 App 显示机器人离线，请依次检查： 1. 确认机器人电量高于 20%，且已回到充电座； 2. 确认机器人连接的是 2.4GHz Wi-Fi，而不是仅开启 5GHz 的网络； 3. 检查路由器是否正常联网，并确认设备所在区域信号良好； 4. 长按机器人电源键 5 秒重启，等待约 1 分钟后在 App 中查看状态。
+        required: true
+        supports_key_points: [kp1, kp2]
+      - id: E2
+        doc_name: 09-troubleshooting.md
+        heading_path: [机器人离线]
+        quote: >-
+          如果仍然离线，可以尝试重新配网。仍无法解决时，请联系在线客服并提供机器序列号。
+        required: true
+        supports_key_points: [kp3]
+    unsupported_subquestions: []
+    distractor_evidence: []
+  - id: Q19
+    question: "关闭自动续费后，青禾云管家会员权益可以使用到什么时候？另外，会员到期后，云端地图备份会保留多久？"
+    category: operations
+    subtype: partial
+    answerability_scope: partial
+    expected_action: partial
+    gold_answer: "关闭自动续费后，已付费的会员权益可使用至当前到期日，不再自动扣费。关于会员到期后云端地图备份会保留多久，知识库没有相关依据。"
+    key_points:
+      - id: kp1
+        text: "关闭自动续费后，已付费的会员权益可使用至当前到期日，不再自动扣费"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 02-pricing-membership.md
+        heading_path: [自动续费]
+        quote: >-
+          关闭后，已付费的会员权益可使用至当前到期日，不再自动扣费。
+        required: true
+        supports_key_points: [kp1]
+    unsupported_subquestions:
+      - "会员到期后，云端地图备份会保留多久？"
+    distractor_evidence: []
+    notes: "部分作答：自动续费关闭后的权益期限有依据；会员到期后地图保留时长无依据。"
+  - id: Q20
+    question: "R1 的电池保修期是多久？机器人维修期间会提供备用机吗？"
+    category: after_sales
+    subtype: partial
+    answerability_scope: partial
+    expected_action: partial
+    gold_answer: "R1 的电池保修期为 6 个月。关于维修期间是否提供备用机，知识库没有相关依据。"
+    key_points:
+      - id: kp1
+        text: "R1 的电池保修期为 6 个月"
+        weight: 1.0
+        evidence: [E1]
+        required: true
+    evidence:
+      - id: E1
+        doc_name: 06-warranty-repair.md
+        heading_path: [保修期]
+        quote: >-
+          | 电池 | 6 个月 |
+        required: true
+        supports_key_points: [kp1]
+    unsupported_subquestions:
+      - "机器人维修期间会提供备用机吗？"
+    distractor_evidence: []
+    notes: "部分作答：电池保修期有依据；维修备用机无依据。"
+  - id: U01
+    question: "青禾是否计划在 2027 年推出 R2 型号？"
+    category: pre_sales
+    subtype: no_relevant_content
+    answerability_scope: none
+    expected_action: refuse
+    gold_answer: "不知道。知识库中没有相关依据。"
+    key_points: []
+    evidence: []
+    unsupported_subquestions: []
+    distractor_evidence: []
+    notes: "无相关内容：知识库未提及 R2 或产品路线图。"
+  - id: U02
+    question: "青禾公司的股票代码是多少？"
+    category: operations
+    subtype: no_relevant_content
+    answerability_scope: none
+    expected_action: refuse
+    gold_answer: "不知道。知识库中没有相关依据。"
+    key_points: []
+    evidence: []
+    unsupported_subquestions: []
+    distractor_evidence: []
+    notes: "无相关内容：知识库不包含公司证券信息。"
+  - id: U03
+    question: "R1 的激光雷达由哪家供应商生产？"
+    category: pre_sales
+    subtype: no_relevant_content
+    answerability_scope: none
+    expected_action: refuse
+    gold_answer: "不知道。知识库中没有相关依据。"
+    key_points: []
+    evidence: []
+    unsupported_subquestions: []
+    distractor_evidence: []
+    notes: "无相关内容：知识库说明使用 LDS 激光导航，但未披露供应商。"
+  - id: U04
+    question: "青禾是否提供企业批量采购折扣？"
+    category: pre_sales
+    subtype: no_relevant_content
+    answerability_scope: none
+    expected_action: refuse
+    gold_answer: "不知道。知识库中没有相关依据。"
+    key_points: []
+    evidence: []
+    unsupported_subquestions: []
+    distractor_evidence: []
+    notes: "无相关内容：知识库未提及企业采购或批量折扣。"
+  - id: U05
+    question: "青禾是否参加 2027 年国际消费电子展？"
+    category: operations
+    subtype: no_relevant_content
+    answerability_scope: none
+    expected_action: refuse
+    gold_answer: "不知道。知识库中没有相关依据。"
+    key_points: []
+    evidence: []
+    unsupported_subquestions: []
+    distractor_evidence: []
+    notes: "无相关内容：知识库不包含展会信息。"
+  - id: U06
+    question: "R1 Pro 的自动集尘座尘袋多久更换一次？"
+    category: after_sales
+    subtype: related_but_insufficient
+    answerability_scope: none
+    expected_action: refuse
+    gold_answer: "不知道。知识库中没有相关依据。"
+    key_points: []
+    evidence: []
+    unsupported_subquestions: []
+    distractor_evidence:
+      - doc_name: 01-product-overview.md
+        quote: >-
+          R1 Pro 标配自动集尘座，可在清扫结束后自动将尘盒中的垃圾吸入集尘座。
+        why_related: "提到自动集尘座，但没有说明尘袋更换周期。"
+      - doc_name: 09-troubleshooting.md
+        quote: >-
+          请检查自动集尘座电源、尘袋是否安装到位或已装满，以及集尘口是否有异物堵塞。清理后重新启动自动集尘。若仍无法工作，请联系售后检测。
+        why_related: "提到尘袋是否装满，但没有给出更换周期。"
+    notes: "相关但不足：有自动集尘座和尘袋的排查信息，未提及更换周期。"
+  - id: U07
+    question: "青禾云管家会员是否包含延保服务？"
+    category: pre_sales
+    subtype: related_but_insufficient
+    answerability_scope: none
+    expected_action: refuse
+    gold_answer: "不知道。知识库中没有相关依据。"
+    key_points: []
+    evidence: []
+    unsupported_subquestions: []
+    distractor_evidence:
+      - doc_name: 02-pricing-membership.md
+        quote: >-
+          青禾云管家是可选订阅服务，年费为 129 元/年。会员权益包括：
+        why_related: "列有会员权益，但未说明是否包含延保。"
+      - doc_name: 02-pricing-membership.md
+        quote: >-
+          官方耗材 9 折。
+        why_related: "说明会员包含耗材折扣，未提及延保。"
+    notes: "相关但不足：有会员权益信息，未提及延保。"
+  - id: U08
+    question: "R1 的滤网和拖布多久更换一次？"
+    category: after_sales
+    subtype: related_but_insufficient
+    answerability_scope: none
+    expected_action: refuse
+    gold_answer: "不知道。知识库中没有相关依据。"
+    key_points: []
+    evidence: []
+    unsupported_subquestions: []
+    distractor_evidence:
+      - doc_name: 02-pricing-membership.md
+        quote: >-
+          官方耗材 9 折。
+        why_related: "提到耗材折扣，但没有给出滤网、拖布的更换周期。"
+      - doc_name: 06-warranty-repair.md
+        quote: >-
+          拖布、边刷、滤网、尘袋等耗材不在保修范围内。
+        why_related: "提到滤网、拖布等耗材，但没有说明更换周期。"
+    notes: "相关但不足：有耗材范围和折扣信息，没有更换周期。"
+  - id: U09
+    question: "R1 的电池可以单独购买吗？价格是多少？"
+    category: pre_sales
+    subtype: related_but_insufficient
+    answerability_scope: none
+    expected_action: refuse
+    gold_answer: "不知道。知识库中没有相关依据。"
+    key_points: []
+    evidence: []
+    unsupported_subquestions: []
+    distractor_evidence:
+      - doc_name: 01-product-overview.md
+        quote: >-
+          | 电池容量 | 5200mAh | 6000mAh |
+        why_related: "提到电池参数，但没有说明是否单独销售或价格。"
+      - doc_name: 06-warranty-repair.md
+        quote: >-
+          | 电池 | 6 个月 |
+        why_related: "提到电池保修期，但没有说明单独购买渠道和价格。"
+    notes: "相关但不足：有电池参数和保修信息，没有单独购买及价格信息。"
+  - id: U10
+    question: "青禾管家 App 是否支持英文界面？"
+    category: operations
+    subtype: related_but_insufficient
+    answerability_scope: none
+    expected_action: refuse
+    gold_answer: "不知道。知识库中没有相关依据。"
+    key_points: []
+    evidence: []
+    unsupported_subquestions: []
+    distractor_evidence:
+      - doc_name: 07-installation-setup.md
+        quote: >-
+          请下载“青禾管家”App。支持 iOS 14 及以上、Android 9 及以上系统。
+        why_related: "提到 App 和系统版本，但没有说明界面语言。"
+    notes: "相关但不足：有 App 与系统版本信息，但没有界面语言信息。"

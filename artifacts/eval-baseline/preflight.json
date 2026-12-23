@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-12-23T09:19:54+00:00",
+  "external_api_calls": 0,
+  "eval_set_sha256": "90932291688f3b13be160bc6760a20edb40520b79974afaf7fe1c62d327df747",
+  "chunking": {
+    "target_chars": 500,
+    "max_chars": 800,
+    "overlap_chars": 80
+  },
+  "seed_chunk_count": 41,
+  "document_count": 10,
+  "question_count": 30,
+  "gold_evidence_total": 30,
+  "gold_evidence_mapped": 30,
+  "distractor_evidence_total": 9,
+  "distractor_evidence_mapped": 9,
+  "missing_evidence": [],
+  "notes": "本地预检使用生产分块参数和测试替身 embedding/rerank；不调用 DeepSeek/智谱。真实评测时以实际评测库的 chunk 映射为准。"
+}
