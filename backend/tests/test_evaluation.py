@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 
@@ -176,3 +177,16 @@ def test_eval_runner_with_fake_generation_and_judge(tmp_path):
     assert run["hard_gate"]["claim_citation_coverage"]["claims_without_citation"] == 0
     assert run["soft"]["retrieval"]["evidence_recall_agent_union"]["denominator"] > 0
     assert chat.agent_queries == []
+    with (output_dir / "review-run-1.csv").open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fieldnames = reader.fieldnames or []
+        first_review_row = next(reader)
+    for column in [
+        "human_label",
+        "human_unsupported_item",
+        "human_hallucinated_answer",
+        "human_unsupported_subquestion_answered",
+        "human_notes",
+    ]:
+        assert column in fieldnames
+    assert first_review_row["human_label"] == ""

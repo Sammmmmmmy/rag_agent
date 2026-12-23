@@ -821,6 +821,8 @@ def _review_sheet_rows(
                 "category": record["category"],
                 "subtype": record["subtype"],
                 "expected_action": record["expected_action"],
+                "answerability_scope": record["answerability_scope"],
+                "expected_action_matched": record["expected_action_matched"],
                 "in_base_sample": record["id"] in base_ids,
                 "anomaly": bool(reasons),
                 "anomaly_reasons": "; ".join(reasons),
@@ -834,7 +836,11 @@ def _review_sheet_rows(
                     record.get("gate_majority"), ensure_ascii=False
                 ),
                 "key_point_coverage": record.get("key_point_coverage"),
+                "full_point_correct": record.get("full_point_correct"),
                 "human_label": "",
+                "human_unsupported_item": "",
+                "human_hallucinated_answer": "",
+                "human_unsupported_subquestion_answered": "",
                 "human_notes": "",
             }
         )
