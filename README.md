@@ -26,7 +26,7 @@
 - **支撑能力**：问答 trace 与知识库效果评测；评测题目由团队自行准备。
 - **本期交付**：完成 Demo，不执行上线。
 
-需求范围见 [docs/scope.md](docs/scope.md)，需求分析文档见 [docs/requirements.md](docs/requirements.md)，技术调研结论见 [docs/tech-research.md](docs/tech-research.md)（详细调研笔记位于 `docs/research/`）。
+需求范围见 [docs/scope.md](docs/scope.md)，需求分析文档见 [docs/requirements.md](docs/requirements.md)，技术调研结论见 [docs/tech-research.md](docs/tech-research.md)（详细调研笔记位于 `docs/research/`），技术方案初稿见 [docs/tech-design.md](docs/tech-design.md)。
 
 ## 开发流程
 
@@ -34,7 +34,7 @@
 
 ## 当前状态
 
-需求范围已确认，技术调研已完成，推荐架构与评测方案待确认；尚未开始编写业务代码，技术方案与目录结构待确定。
+需求范围已确认，技术架构已确认（有界 Agentic RAG + 混合检索）；技术方案初稿（问答链路与可信答案输出）已完成，其余系统部分待补；尚未开始编写业务代码。
 
 ## 仓库约定
 
