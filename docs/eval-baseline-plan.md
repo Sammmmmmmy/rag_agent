@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 状态 | **待评审，尚未执行** |
+| 状态 | **自动基线已执行（硬门禁通过），人工复核待完成** |
 | 版本 | 1.0 |
 | 日期 | 2026-12-23 |
 | 应用/评测代码 commit | `7d793df568389a07ca8ad669a712a86d2624bd08` |
@@ -11,7 +11,7 @@
 | 文档 | 10 篇，`data/demo_docs/` |
 | 输入与评审材料 | [artifacts/eval-baseline/](../artifacts/eval-baseline/) |
 
-> 本方案描述的是评审通过后要执行的真实基线；本文件生成时**没有调用 DeepSeek 或智谱**，也没有产生任何基线结果。
+> 本方案经评审后已执行。自动基线结果已归档到 `artifacts/eval-baseline/results/20261223T093245Z/`；`review-run-*.csv` 的人工标签尚未填写，人工复核待完成。
 
 ## 1. 目标与范围
 
@@ -260,14 +260,14 @@
 
 ### 3.8 执行前检查
 
-- [ ] 本方案和评测数据通过评审；
-- [ ] 工作树干净，代码 commit 固定；评测期间不修改模型、提示、分块、检索或评测集；
-- [ ] `.env` 中 DeepSeek 和智谱密钥可用（不在聊天中传密钥）；
-- [ ] `eval_set` SHA-256 与本文档一致；
-- [ ] 10 篇文档 SHA-256 与 `baseline-config.json` 一致；
-- [ ] 评测集仍为 30 题：18 完全 / 2 部分 / 10 不可回答；
-- [ ] 确认 `scripts/summarize_review.py` 可用，复核人知道人工标签字段；
-- [ ] 确认两次运行都保留，不挑选最好结果。
+- [x] 本方案和评测数据通过评审；
+- [x] 工作树干净，代码 commit 固定；评测期间不修改模型、提示、分块、检索或评测集；
+- [x] `.env` 中 DeepSeek 和智谱密钥可用（不在聊天中传密钥）；
+- [x] `eval_set` SHA-256 与本文档一致；
+- [x] 10 篇文档 SHA-256 与 `baseline-config.json` 一致；
+- [x] 评测集仍为 30 题：18 完全 / 2 部分 / 10 不可回答；
+- [x] 确认 `scripts/summarize_review.py` 可用，复核人知道人工标签字段；
+- [x] 确认两次运行都保留，不挑选最好结果。
 
 ### 3.9 风险与限制
 
@@ -289,3 +289,31 @@
 - 使用 `scripts/summarize_review.py` 汇总复核表并计算 judge-人工一致率/κ。
 
 评审通过后，按第 3.8 节检查并执行第 3.7 节命令；执行前不再改评测数据。
+
+
+## 5. 执行结果（自动基线）
+
+- 输出与归档：`data/runtime/eval/20261223T093245Z/` → [artifacts/eval-baseline/results/20261223T093245Z/](../artifacts/eval-baseline/results/20261223T093245Z/)
+- 自动基线结论：**`baseline_passed = true`**
+- Run 1 / Run 2：均无 `run_error`，硬门禁全部通过
+  - 引用结构：0 无效 / 27（两轮）
+  - claim 引用覆盖：0 无引用 / 44（Run 1）、0 无引用 / 39（Run 2）
+  - 无依据项：0/12（两轮）
+  - Hallucinated answer：0/10（两轮）
+  - 不足文档零展示：0/5（两轮）
+- 未达阈值的软目标（按方案不改变 `baseline_passed`）：
+  - Hit@5 18/20（阈值 ≥19/20）
+  - nDCG@5 0.659（阈值 ≥0.80）
+  - MRR@10 0.575（阈值 ≥0.85）
+  - Agent 检索并集证据召回 1.000，All-Required-Evidence Found 20/20
+- 需要人工复核的自动异常：
+  - Run 1 复核表 20 行、Run 2 复核表 21 行；基础样本 17 题，另含自动异常题。
+  - Q04 自动结果为 `partial`，要点覆盖 0.667，未覆盖“R1 Pro 官方零售价 2499 元”这个要点；已进入复核表。
+  - 其他异常包括检索轮次达到上限、直接检索 Hit@5 未命中等，详见报告和 `review-run-*.csv` 的 `anomaly_reasons`。
+- 人工复核状态：**待完成**。复核人填写 `review-run-*.csv` 后运行：
+
+  ```bash
+  .venv/bin/python scripts/summarize_review.py --input-dir artifacts/eval-baseline/results/20261223T093245Z
+  ```
+
+自动结果不等同于人工验收；人工复核完成后才形成最终验收结论。

@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T09:30:49+00:00",
-  "status": "prepared_not_run",
+  "generated_at": "2026-12-23T09:43:08+00:00",
+  "status": "automated_baseline_completed_human_review_pending",
   "application_commit": "7d793df568389a07ca8ad669a712a86d2624bd08",
   "eval_set_sha256": "90932291688f3b13be160bc6760a20edb40520b79974afaf7fe1c62d327df747",
   "artifacts": [
     {
       "path": "README.md",
-      "sha256": "68f271e1dff90fe33d99ac1332329bb08102da18fc4ec8c15917197b4a6313b6",
-      "bytes": 1729
+      "sha256": "6a0b8c4a2eb658d6cbf15fd64f46e3f57bc1e25f2622e001bddc8ba84a301807",
+      "bytes": 1857
     },
     {
       "path": "baseline-config.json",
-      "sha256": "5bff496e5aefb3de5140eb5b15dabc3d34551fe76dae3817184e0809694ca3a3",
-      "bytes": 6070
+      "sha256": "97e551e9e6624dbdf839fcf011f375fd0fc984750de0e41aa4abde07ee0e4fae",
+      "bytes": 6293
     },
     {
       "path": "eval-evidence.csv",
@@ -48,7 +48,7 @@
   ],
   "plan": {
     "path": "../docs/eval-baseline-plan.md",
-    "sha256": "d34f1c4d6f7017cce844fd88a20a63563814c8d11e140742b2dad2608c309ee3"
+    "sha256": "53da321e7ab806977632b75bf4c30eef491a0578dcfe387ee916a8d97bd3ca01"
   },
-  "note": "The real baseline has not been executed. Do not treat these review inputs as results."
+  "note": "Automated baseline completed and archived under results/20261223T093245Z/. Human review fields are pending."
 }

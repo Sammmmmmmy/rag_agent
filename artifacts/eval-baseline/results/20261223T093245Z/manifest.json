@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "run_id": "20261223T093245Z",
+  "status": "automated_baseline_completed_human_review_pending",
+  "baseline_passed": true,
+  "application_commit": "7d793df568389a07ca8ad669a712a86d2624bd08",
+  "review_sample": [
+    "Q01",
+    "Q03",
+    "Q15",
+    "Q16",
+    "Q18",
+    "Q19",
+    "Q20",
+    "U01",
+    "U02",
+    "U03",
+    "U04",
+    "U05",
+    "U06",
+    "U07",
+    "U08",
+    "U09",
+    "U10"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "1f179d98ae62abcc243af4c98278cc0e3ea2ccc97b09f350ccb374674912b08a",
+      "bytes": 2389
+    },
+    {
+      "path": "eval.db",
+      "sha256": "5bff3716058ac6b66f93ee56f15d628a82c9225fafa1a5794ee6b3c27f923788",
+      "bytes": 1699840
+    },
+    {
+      "path": "report.json",
+      "sha256": "d5d94efd813a975677779978eed35370cd411dac7e417eb59d10c562fe3bf4bd",
+      "bytes": 540477
+    },
+    {
+      "path": "report.md",
+      "sha256": "a111cbc0872869d03d045a7ce088caa727a1c1eeef31fe88b764922a4a3c4610",
+      "bytes": 5906
+    },
+    {
+      "path": "review-run-1.csv",
+      "sha256": "1575f45e2f60e007b5cbf6b2fcece7105f5b8e066012b5d52877c52f222e2618",
+      "bytes": 16046
+    },
+    {
+      "path": "review-run-2.csv",
+      "sha256": "9b88479f0dec8731d1c9e96b3a24649036b35d86125a0d076e3d5c33640bb0c2",
+      "bytes": 16865
+    },
+    {
+      "path": "traces.jsonl",
+      "sha256": "5758acfa8066e72a69fb9bd59d4e70b6cbf120dff7069b8a9993067709113d37",
+      "bytes": 935537
+    }
+  ],
+  "note": "Automated baseline results. Human review fields in review-run-*.csv are empty; review-summary is not generated yet."
+}

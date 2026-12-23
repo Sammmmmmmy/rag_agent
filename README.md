@@ -25,7 +25,7 @@
 - **问答**：中文单轮；回答带引用，可打开原文定位；没有可靠依据时明确拒答；不提供问答历史列表。
 - **Trace**：每次问答的检索、最终回答、引用校验、最终审核、过滤、模型/提示版本、耗时和 token 留痕；只读、不自动清理、可导出单条 JSON。
 - **评测**：30 题自建评测集、2 次基线、门禁相关 judge 3 次投票、单人复核工作表。
-- **本期交付**：M1-M4 的代码与演示资产已实现；真实 API 基线与人工复核需要填入密钥后执行，尚未完成验收。
+- **本期交付**：M1-M4 的代码与演示资产已实现；真实 API 自动基线已执行并通过硬门禁，人工复核待完成。
 
 ## 已实现能力
 
@@ -163,11 +163,11 @@ cd frontend
 pnpm exec vitest run
 ```
 
-当前包含：后端 31 个测试（分块、入库/检索、hit 级引用校验、问答链路、API、评测指标与 runner），前端 5 个组件测试。真实 API 功能 E2E 已完成；30 题基线尚未执行。
+当前包含：后端 31 个测试（分块、入库/检索、hit 级引用校验、问答链路、API、评测指标与 runner），前端 5 个组件测试。真实 API 功能 E2E 已完成；30 题自动基线已执行并通过硬门禁，人工复核待完成。
 
 ## 离线评测
 
-当前真实基线评测方案、阈值口径和评审检查清单见 [docs/eval-baseline-plan.md](docs/eval-baseline-plan.md)，评审输入数据见 [artifacts/eval-baseline/](artifacts/eval-baseline/)。**基线尚未执行，评审通过后再运行。**
+当前真实基线评测方案、阈值口径和评审检查清单见 [docs/eval-baseline-plan.md](docs/eval-baseline-plan.md)，评审输入数据见 [artifacts/eval-baseline/](artifacts/eval-baseline/)。自动基线已执行并通过硬门禁，结果见 [artifacts/eval-baseline/results/20261223T093245Z](artifacts/eval-baseline/results/20261223T093245Z); 人工复核待完成。
 
 ```bash
 .venv/bin/python scripts/run_eval.py --runs 2
@@ -216,7 +216,7 @@ pnpm exec vitest run
 - 最终答案生成、最终审核和离线 judge 都是 DeepSeek 同源模型，存在自我偏好；30 题自造样本、2 次基线、1 名复核者，不能外推为真实客服总体性能。
 - 引用粒度为检索 chunk：引用卡片展示整段命中原文，文档高亮覆盖整个 chunk，不再做句级定位。
 - 引用在渲染 Markdown 中的高亮依赖文本匹配；遇到跨节点、表格或复杂 Markdown 时可能回退到引用片段侧栏和 Trace。
-- 真实 API 基线尚未在本机运行（需要 `.env` 中的两个密钥）；本次交付未包含人工复核结论。
+- 真实 API 自动基线已在本机执行并通过硬门禁；本次交付尚未包含人工复核结论。
 - 本机环境注意事项见上文“codesign 注意”。
 
 ## 仓库约定
