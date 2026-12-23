@@ -3,12 +3,11 @@ from __future__ import annotations
 from ..schemas import (
     CitationOut,
     ClaimOut,
-    EvidenceVerification,
     FinalAnswer,
-    SynthesisResult,
+    FinalAuditResult,
     UnknownPart,
 )
-from .citation import ValidatedClaim
+from .citation import ValidatedAnswerItem
 
 REFUSAL_MESSAGES = {
     "NO_RETRIEVED_CHUNKS": "不知道。暂时没有检索到相关依据。",
@@ -46,47 +45,46 @@ def _strip_terminal(text: str) -> str:
     return text.strip().rstrip("。．.!！?？;；").strip()
 
 
-def _dedupe_unknown_parts(
-    evidence: EvidenceVerification,
-    synthesis: SynthesisResult,
-) -> list[UnknownPart]:
+def _dedupe_unknown_items(parts: list[UnknownPart]) -> list[UnknownPart]:
     result: list[UnknownPart] = []
     seen: set[str] = set()
-    candidates = [
-        UnknownPart(text=part, reason="NO_EVIDENCE")
-        for part in [*evidence.missing_parts]
-        if part.strip()
-    ]
-    candidates.extend(synthesis.unknown_parts)
-    for part in candidates:
+    for part in parts:
         text = part.text.strip()
-        if not text or text in seen:
+        if not text:
             continue
-        seen.add(text)
+        key = " ".join(text.split())
+        if key in seen:
+            continue
+        seen.add(key)
         result.append(UnknownPart(text=text, reason=part.reason or "NO_EVIDENCE"))
     return result
 
 
-def assemble_answer(
+def assemble_agent_answer(
     trace_id: str,
-    evidence: EvidenceVerification,
-    synthesis: SynthesisResult,
-    claims: list[ValidatedClaim],
-    dropped_claim_count: int,
+    items: list[ValidatedAnswerItem],
+    audit: FinalAuditResult,
+    agent_unknown_parts: list[UnknownPart],
+    dropped_count: int,
 ) -> FinalAnswer:
-    if not claims:
+    """Assemble the agent's model-written answer using hit-level citations.
+
+    The answer text and paragraph/list grouping come from the agent. This
+    function only adds citation numbers/punctuation, applies the final audit,
+    and appends the short unknown notes. It never re-splits a retrieved chunk.
+    """
+
+    if not items:
         return build_refusal_answer(trace_id, "NO_SUPPORTED_CLAIMS")
 
-    unknown_parts = _dedupe_unknown_parts(evidence, synthesis)
-    citation_numbers: dict[tuple[str, str], int] = {}
+    citation_numbers: dict[str, int] = {}
     citation_objects: list[CitationOut] = []
 
     def number_for(citation) -> int:
-        key = (citation.chunk_id, citation.quote)
-        if key in citation_numbers:
-            return citation_numbers[key]
+        if citation.chunk_id in citation_numbers:
+            return citation_numbers[citation.chunk_id]
         number = len(citation_objects) + 1
-        citation_numbers[key] = number
+        citation_numbers[citation.chunk_id] = number
         citation_objects.append(
             CitationOut(
                 number=number,
@@ -101,43 +99,84 @@ def assemble_answer(
         )
         return number
 
-    answer_parts: list[str] = []
-    output_claims: list[ClaimOut] = []
-    for claim in claims:
-        text = _strip_terminal(claim.text)
-        if not text:
+    blocks_by_index: dict[int, list[ValidatedAnswerItem]] = {}
+    block_types: dict[int, str] = {}
+    for item in items:
+        blocks_by_index.setdefault(item.block_index, []).append(item)
+        block_types[item.block_index] = item.block_type
+
+    output_blocks = []
+    output_claims = []
+    ordered_blocks: list[str] = []
+    for block_index in sorted(blocks_by_index):
+        block_type = block_types[block_index]
+        rendered_items: list[str] = []
+        out_items = []
+        for item in blocks_by_index[block_index]:
+            text = _strip_terminal(item.text)
+            if not text:
+                continue
+            numbers = [number_for(citation) for citation in item.citations]
+            marker = "".join(f"[{number}]" for number in numbers)
+            rendered_items.append(f"{text}{marker}。")
+            out_items.append(
+                {
+                    "text": text,
+                    "citation_numbers": numbers,
+                }
+            )
+            output_claims.append(
+                ClaimOut(id=item.id, text=text, citation_numbers=numbers)
+            )
+        if not out_items:
             continue
-        numbers = [number_for(citation) for citation in claim.citations]
-        marker = "".join(f"[{number}]" for number in numbers)
-        answer_parts.append(f"{text}{marker}。")
-        output_claims.append(
-            ClaimOut(id=claim.id, text=text, citation_numbers=numbers)
+        output_blocks.append(
+            {
+                "type": block_type,
+                "items": out_items,
+            }
         )
+        if block_type == "list":
+            ordered_blocks.append(
+                "\n".join(f"- {rendered}" for rendered in rendered_items)
+            )
+        else:
+            ordered_blocks.append("".join(rendered_items))
 
     if not output_claims:
         return build_refusal_answer(trace_id, "NO_SUPPORTED_CLAIMS")
 
-    for part in unknown_parts:
-        part_text = _strip_terminal(part.text)
-        if part_text:
-            answer_parts.append(
-                f"关于{part_text}，不知道。知识库中没有找到可靠依据。"
-            )
-
-    if dropped_claim_count > 0:
-        answer_parts.append("另有部分内容未通过可信度校验，未予展示。")
+    unknown_parts = _dedupe_unknown_items(
+        [
+            *agent_unknown_parts,
+            *[
+                UnknownPart(text=text, reason="NO_EVIDENCE")
+                for text in audit.missing_parts
+            ],
+        ]
+    )
+    answer_text = "\n\n".join(ordered_blocks)
+    if unknown_parts:
+        notes = "\n".join(
+            f"关于{_strip_terminal(part.text)}，不知道。知识库中没有找到可靠依据。"
+            for part in unknown_parts
+            if _strip_terminal(part.text)
+        )
+        if notes:
+            answer_text = f"{answer_text}\n\n{notes}" if answer_text else notes
 
     partial = (
-        evidence.answerable_scope != "full"
+        audit.sufficient != "full"
         or bool(unknown_parts)
-        or dropped_claim_count > 0
+        or dropped_count > 0
     )
     return FinalAnswer(
         trace_id=trace_id,
         status="partial" if partial else "answered",
-        answer_text="".join(answer_parts),
+        answer_text=answer_text,
         claims=output_claims,
         citations=citation_objects,
+        answer_blocks=output_blocks,
         unknown_parts=unknown_parts,
         refusal_reason=None,
     )

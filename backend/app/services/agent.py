@@ -7,9 +7,11 @@ from typing import Any
 
 from ..config import Settings
 from ..prompt_store import PromptStore
+from ..schemas import AgentFinalAnswer
 from ..utils import json_dumps
 from .clients import ChatClient
 from .retrieval import ChunkRecord, RetrievalHit, RetrievalService
+from .structured import call_json_model
 from .tracing import TraceSession
 
 
@@ -19,8 +21,8 @@ SEARCH_TOOL: dict[str, Any] = {
         "name": "search_kb",
         "description": (
             "Search the internal customer-service knowledge base. "
-            "Returns relevant Markdown chunks with chunk_id, document name, "
-            "heading path, and original content."
+            "Returns relevant Markdown chunks, each with a stable hit_id, "
+            "chunk_id, document name, heading path, and original content."
         ),
         "parameters": {
             "type": "object",
@@ -46,14 +48,22 @@ class RetrievalRound:
 
 
 @dataclass
-class AgentRetrievalOutcome:
+class RetrievalOutcome:
     rounds: list[RetrievalRound] = field(default_factory=list)
-    candidates: list[ChunkRecord] = field(default_factory=list)
+    hits_by_id: dict[str, ChunkRecord] = field(default_factory=dict)
     executed_searches: int = 0
     attempts: int = 0
 
 
-class AgentRetriever:
+@dataclass
+class AgentOutcome:
+    retrieval: RetrievalOutcome
+    final_answer: AgentFinalAnswer
+
+
+class KnowledgeAgent:
+    """One agent role: search the KB, then summarize the retrieved hits."""
+
     def __init__(
         self,
         retrieval: RetrievalService,
@@ -66,18 +76,33 @@ class AgentRetriever:
         self.prompts = prompts
         self.settings = settings
 
-    def retrieve(
+    def run(
         self,
         question: str,
         snapshot,
         trace: TraceSession,
-    ) -> AgentRetrievalOutcome:
-        outcome = AgentRetrievalOutcome()
+    ) -> AgentOutcome:
+        outcome = self._retrieve(question, snapshot, trace)
+        if not outcome.hits_by_id:
+            return AgentOutcome(
+                retrieval=outcome,
+                final_answer=AgentFinalAnswer(),
+            )
+        final_answer = self._answer(question, outcome, trace)
+        return AgentOutcome(retrieval=outcome, final_answer=final_answer)
+
+    def _retrieve(
+        self,
+        question: str,
+        snapshot,
+        trace: TraceSession,
+    ) -> RetrievalOutcome:
+        outcome = RetrievalOutcome()
         messages: list[dict[str, Any]] = [
             {"role": "system", "content": self.prompts.agent_system},
             {"role": "user", "content": question},
         ]
-        candidates: dict[str, ChunkRecord] = {}
+        hit_id_by_chunk: dict[str, str] = {}
         tool_attempts = 0
         executed = 0
 
@@ -207,11 +232,19 @@ class AgentRetriever:
                         rerank_error=search_result.rerank_error,
                     )
                 )
+
+                payload_hits: list[dict[str, Any]] = []
                 for hit in search_result.hits:
-                    candidates.setdefault(hit.chunk.chunk_id, hit.chunk)
+                    chunk_id = hit.chunk.chunk_id
+                    hit_id = hit_id_by_chunk.get(chunk_id)
+                    if hit_id is None:
+                        hit_id = f"h{len(outcome.hits_by_id) + 1}"
+                        hit_id_by_chunk[chunk_id] = hit_id
+                        outcome.hits_by_id[hit_id] = hit.chunk
+                    payload_hits.append({"hit_id": hit_id, **hit.to_payload()})
 
                 payload = {
-                    "results": [hit.to_payload() for hit in search_result.hits],
+                    "results": payload_hits,
                     "rerank_error": search_result.rerank_error,
                 }
                 messages.append(
@@ -228,7 +261,7 @@ class AgentRetriever:
                         "query": query,
                         "error": None,
                         "rerank_error": search_result.rerank_error,
-                        "hits": [hit.to_payload() for hit in search_result.hits],
+                        "hits": payload_hits,
                     },
                 )
                 if executed >= self.settings.max_search_calls:
@@ -238,5 +271,44 @@ class AgentRetriever:
             if reached_limit or tool_attempts >= self.settings.max_tool_attempts:
                 break
 
-        outcome.candidates = list(candidates.values())
         return outcome
+
+    def _answer(
+        self,
+        question: str,
+        outcome: RetrievalOutcome,
+        trace: TraceSession,
+    ) -> AgentFinalAnswer:
+        retrieved_hits = [
+            {
+                "hit_id": hit_id,
+                "doc_name": chunk.doc_name,
+                "heading_path": chunk.heading_path,
+                "content": chunk.content,
+            }
+            for hit_id, chunk in outcome.hits_by_id.items()
+        ]
+        user_prompt = json_dumps(
+            {
+                "question": question,
+                "retrieved_hits": retrieved_hits,
+            }
+        )
+        result = call_json_model(
+            self.chat,
+            trace,
+            prompt_key="agent_answer",
+            prompt_version=self.prompts.versions["agent_answer"],
+            system_prompt=self.prompts.agent_answer_system,
+            user_prompt=user_prompt,
+            result_type=AgentFinalAnswer,
+        )
+        final_answer: AgentFinalAnswer = result.parsed
+        trace.event(
+            "agent_answer",
+            {
+                "result": final_answer.model_dump(mode="json"),
+                "raw": result.raw,
+            },
+        )
+        return final_answer

@@ -72,6 +72,25 @@ describe('AnswerSheet', () => {
     expect(screen.getByRole('link', { name: '查看轨迹' })).toBeInTheDocument();
   });
 
+  it('renders model-authored paragraph and list blocks with citations', () => {
+    const { container } = render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <AnswerSheet
+          answer={answer({
+            answer_text: '第一项[1]。\n\n- 第二项[1]。',
+            answer_blocks: [
+              { type: 'paragraph', items: [{ text: '第一项', citation_numbers: [1] }] },
+              { type: 'list', items: [{ text: '第二项', citation_numbers: [1] }] },
+            ],
+          })}
+        />
+      </MemoryRouter>,
+    );
+    expect(container.querySelectorAll('.answer-paragraph')).toHaveLength(1);
+    expect(container.querySelectorAll('.answer-list li')).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: '[1]' }).length).toBeGreaterThanOrEqual(2);
+  });
+
   it('renders refusal and partial status labels', () => {
     const { rerender } = render(
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

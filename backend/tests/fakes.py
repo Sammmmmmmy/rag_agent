@@ -65,15 +65,13 @@ class FakeChatClient:
         self,
         *,
         agent_queries: list[str] | None = None,
-        evidence_mode: str = "trust",
-        synthesis_mode: str = "answer",
-        claim_mode: str = "yes",
+        agent_answer_mode: str = "answer",
+        audit_mode: str = "yes",
         fail_stage: str | None = None,
     ):
         self.agent_queries = list(agent_queries if agent_queries is not None else ["退款"])
-        self.evidence_mode = evidence_mode
-        self.synthesis_mode = synthesis_mode
-        self.claim_mode = claim_mode
+        self.agent_answer_mode = agent_answer_mode
+        self.audit_mode = audit_mode
         self.fail_stage = fail_stage
         self.calls: list[dict[str, Any]] = []
         self._tool_counter = 0
@@ -104,14 +102,12 @@ class FakeChatClient:
     ) -> ChatResult:
         system = str(messages[0].get("content", ""))
         user = str(messages[-1].get("content", ""))
-        if tools is not None:
+        if "检索规划器" in system:
             stage = "agent"
-        elif "证据可信度校验器" in system:
-            stage = "evidence"
-        elif "答案综合器" in system:
-            stage = "synthesis"
-        elif "陈述支持校验器" in system:
-            stage = "claim"
+        elif "最终回答生成器" in system:
+            stage = "agent_answer"
+        elif "最终答案审核器" in system:
+            stage = "audit"
         else:
             raise AssertionError(f"unknown prompt stage: {system[:80]!r}")
 
@@ -148,121 +144,81 @@ class FakeChatClient:
                 )
             return self._result("检索完成", stage)
 
-        if stage == "evidence":
-            candidates = _json_after(user, "候选片段：", "[")
-            evidence = []
-            conflicts: list[str] = []
-            scope = "full"
-            if self.evidence_mode == "none":
-                scope = "none"
-                for candidate in candidates:
-                    evidence.append(
-                        {
-                            "chunk_id": candidate["chunk_id"],
-                            "relevant": False,
-                            "answer_support": "none",
-                            "trusted": False,
-                            "reason": "fake no trusted evidence",
-                        }
-                    )
-            elif self.evidence_mode == "conflict":
-                conflicts = ["fake conflict"]
-                for candidate in candidates:
-                    evidence.append(
-                        {
-                            "chunk_id": candidate["chunk_id"],
-                            "relevant": True,
-                            "answer_support": "full",
-                            "trusted": True,
-                            "reason": "fake trusted",
-                        }
-                    )
+        if stage == "agent_answer":
+            payload = json.loads(user)
+            hits = payload.get("retrieved_hits") or []
+            blocks: list[dict[str, Any]] = []
+            unknown_parts: list[dict[str, str]] = []
+            if self.agent_answer_mode == "empty" or not hits:
+                blocks = []
             else:
-                for candidate in candidates:
-                    evidence.append(
-                        {
-                            "chunk_id": candidate["chunk_id"],
-                            "relevant": True,
-                            "answer_support": "full",
-                            "trusted": True,
-                            "reason": "fake trusted",
-                        }
+                first = hits[0]
+                content = str(first["content"]).strip()
+                text = content.splitlines()[0].strip() if content else "无内容"
+                hit_ids = [first["hit_id"]]
+                if self.agent_answer_mode == "bad_hit":
+                    hit_ids = ["h999"]
+                blocks = [
+                    {
+                        "type": "paragraph",
+                        "items": [{"text": text.rstrip("。.!！?？;；"), "hit_ids": hit_ids}],
+                    }
+                ]
+                if self.agent_answer_mode == "partial":
+                    unknown_parts.append(
+                        {"text": "未覆盖的子问题", "reason": "NO_EVIDENCE"}
                     )
             return self._result(
                 json.dumps(
+                    {"blocks": blocks, "unknown_parts": unknown_parts},
+                    ensure_ascii=False,
+                ),
+                stage,
+            )
+
+        if stage == "audit":
+            payload = json.loads(user)
+            items = payload.get("final_items") or []
+            supported = "yes"
+            relevant = True
+            sufficient = "full"
+            missing_parts: list[str] = []
+            conflicts: list[str] = []
+            if self.audit_mode == "unsupported":
+                supported = "no"
+                sufficient = "none"
+            elif self.audit_mode == "irrelevant":
+                relevant = False
+            elif self.audit_mode == "partial":
+                sufficient = "partial"
+                missing_parts = ["未覆盖的子问题"]
+            elif self.audit_mode == "none":
+                sufficient = "none"
+            elif self.audit_mode == "conflict":
+                conflicts = ["fake conflict"]
+            verdicts = [
+                {
+                    "item_id": item["item_id"],
+                    "supported": supported,
+                    "relevant": relevant,
+                    "reason": "fake audit verdict",
+                }
+                for item in items
+            ]
+            return self._result(
+                json.dumps(
                     {
-                        "evidence": evidence,
-                        "answerable_scope": scope,
+                        "verdicts": verdicts,
+                        "sufficient": sufficient,
                         "conflicts": conflicts,
-                        "missing_parts": [],
+                        "missing_parts": missing_parts,
                     },
                     ensure_ascii=False,
                 ),
                 stage,
             )
 
-        if stage == "synthesis":
-            payload = _json_after(user, "请根据以下问题和可信证据综合答案。", "{")
-            trusted = payload.get("trusted_evidence") or []
-            claims: list[dict[str, Any]] = []
-            unknown_parts: list[dict[str, Any]] = []
-            if self.synthesis_mode != "empty" and trusted:
-                first = trusted[0]
-                content = str(first["content"]).strip()
-                quote = content.splitlines()[0].strip() if content else ""
-                if not quote:
-                    quote = content[:20]
-                claim_text = quote.rstrip("。.!！?？;；")
-                citation_quote = quote
-                citations = [{"chunk_id": first["chunk_id"], "quote": citation_quote}]
-                if self.synthesis_mode == "bad_quote":
-                    citations[0]["quote"] = "不存在的引用片段"
-                if self.synthesis_mode == "no_citations":
-                    citations = []
-                claims.append(
-                    {"id": "c1", "text": claim_text, "citations": citations}
-                )
-                if self.synthesis_mode == "partial":
-                    unknown_parts.append(
-                        {"text": "未覆盖的子问题", "reason": "NO_EVIDENCE"}
-                    )
-            return self._result(
-                json.dumps(
-                    {"claims": claims, "unknown_parts": unknown_parts},
-                    ensure_ascii=False,
-                ),
-                stage,
-            )
 
-        if stage == "claim":
-            claims = _json_after(user, "需要校验的 claims：", "[")
-            verdicts = []
-            for claim in claims:
-                supported = self.claim_mode
-                citations = []
-                for citation in claim.get("citations", []):
-                    citations.append(
-                        {
-                            "chunk_id": citation["chunk_id"],
-                            "quote": citation["quote"],
-                            "supports": supported,
-                            "reason": "fake claim verdict",
-                        }
-                    )
-                verdicts.append(
-                    {
-                        "claim_id": claim["claim_id"],
-                        "supported": supported,
-                        "reason": "fake claim verdict",
-                        "citations": citations,
-                    }
-                )
-            return self._result(
-                json.dumps({"verdicts": verdicts}, ensure_ascii=False),
-                stage,
-            )
-
-        raise AssertionError(f"unexpected stage {stage}")
 
 
 def make_settings(tmp_path: Path, **overrides: Any) -> Settings:

@@ -166,6 +166,44 @@ function ClaimList({ claims }: { claims: unknown }) {
   );
 }
 
+
+function AnswerBlockList({ blocks }: { blocks: unknown }) {
+  const rows = asArray(blocks);
+  if (rows.length === 0) {
+    return null;
+  }
+  return (
+    <div className="claim-list">
+      {rows.map((raw, index) => {
+        const block = asRecord(raw);
+        const items = asArray(block.items);
+        return (
+          <div className="claim-row" key={`answer-block-${index}`}>
+            <span className="mini-tag">
+              {text(block.type) === 'list' ? '列表' : '段落'}
+            </span>
+            <div>
+              {items.map((itemRaw, itemIndex) => {
+                const item = asRecord(itemRaw);
+                return (
+                  <p key={`answer-item-${index}-${itemIndex}`}>
+                    {text(item.text)}
+                    {listOfStrings(item.hit_ids).length > 0 && (
+                      <span className="muted">
+                        {' '}· hit: {listOfStrings(item.hit_ids).join('、')}
+                      </span>
+                    )}
+                  </p>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function TraceEventSummary({ event }: { event: TraceEvent }) {
   const payload = asRecord(event.payload);
   switch (event.type) {
@@ -349,6 +387,67 @@ export function TraceEventSummary({ event }: { event: TraceEvent }) {
           <span>保留陈述：{asArray(payload.kept_claim_ids).length}</span>
           <span>丢弃陈述：{asArray(payload.dropped_claims).length}</span>
           <span>移除引用: {asArray(payload.removed_citations).length}</span>
+        </div>
+      );
+    case 'agent_answer': {
+      const result = asRecord(payload.result);
+      return (
+        <>
+          <AnswerBlockList blocks={result.blocks} />
+          {asArray(result.unknown_parts).length > 0 && (
+            <p className="event-text">
+              未知部分：
+              {asArray(result.unknown_parts)
+                .map((part) => asString(asRecord(part).text))
+                .join('；')}
+            </p>
+          )}
+        </>
+      );
+    }
+    case 'final_audit': {
+      const result = asRecord(payload.result);
+      const verdicts = asArray(result.verdicts);
+      return (
+        <>
+          <div className="param-grid">
+            <span>整体充足度：{supportLabel(result.sufficient)}</span>
+            <span>条目：{verdicts.length}</span>
+          </div>
+          <div className="verdict-list">
+            {verdicts.map((raw, index) => {
+              const verdict = asRecord(raw);
+              return (
+                <div className="verdict-row" key={`${asString(verdict.item_id)}-${index}`}>
+                  <span className={`mini-tag ${verdict.supported === 'yes' ? 'mini-ok' : 'mini-muted'}`}>
+                    {verdictLabel(verdict.supported)}
+                  </span>
+                  <div>
+                    <p>
+                      {asString(verdict.item_id)} · 相关：{boolLabel(verdict.relevant)}
+                    </p>
+                    {asString(verdict.reason) && (
+                      <p className="muted">{asString(verdict.reason)}</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {listOfStrings(result.conflicts).length > 0 && (
+            <p className="event-warning">冲突：{listOfStrings(result.conflicts).join('；')}</p>
+          )}
+          {listOfStrings(result.missing_parts).length > 0 && (
+            <p className="event-text">缺失：{listOfStrings(result.missing_parts).join('；')}</p>
+          )}
+        </>
+      );
+    }
+    case 'final_filter':
+      return (
+        <div className="param-grid">
+          <span>保留条目：{asArray(payload.kept_item_ids).length}</span>
+          <span>丢弃条目：{asArray(payload.dropped_items).length}</span>
         </div>
       );
     case 'refusal':

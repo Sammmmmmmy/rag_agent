@@ -69,6 +69,7 @@ export function eventLabel(type: string): string {
   const labels: Record<string, string> = {
     question_received: '收到问题',
     agent_model_call: 'Agent 模型调用',
+    agent_answer: 'Agent 最终回答',
     tool_call: '调用检索工具',
     tool_result: '检索结果',
     structured_output_error: 'JSON 输出重试',
@@ -78,6 +79,8 @@ export function eventLabel(type: string): string {
     citation_check: '引用确定性校验',
     claim_verification: '陈述支持校验',
     claim_filter: '陈述过滤',
+    final_audit: '最终答案审核',
+    final_filter: '最终答案过滤',
     refusal: '拒答',
     final_answer: '最终回答',
     run_error: '运行错误',
@@ -89,7 +92,7 @@ export function eventTone(type: string): string {
   if (type === 'run_error' || type === 'refusal') {
     return 'bad';
   }
-  if (type === 'evidence_gate' || type === 'citation_check' || type === 'claim_filter') {
+  if (type === 'evidence_gate' || type === 'citation_check' || type === 'claim_filter' || type === 'final_audit' || type === 'final_filter') {
     return 'check';
   }
   if (type === 'final_answer') {

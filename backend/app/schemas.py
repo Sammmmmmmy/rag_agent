@@ -56,73 +56,70 @@ class UnknownPart(LLMBaseModel):
     reason: str = "NO_EVIDENCE"
 
 
-class EvidenceAssessment(LLMBaseModel):
-    chunk_id: str
-    relevant: bool = False
-    answer_support: SupportLevel = "none"
-    trusted: bool = False
-    reason: str = ""
-
-    @field_validator("answer_support", mode="before")
-    @classmethod
-    def _normalize_support(cls, value: Any) -> Any:
-        return _norm_support_level(value)
-
-
-class EvidenceVerification(LLMBaseModel):
-    evidence: list[EvidenceAssessment] = Field(default_factory=list)
-    answerable_scope: SupportLevel = "none"
-    conflicts: list[str] = Field(default_factory=list)
-    missing_parts: list[str] = Field(default_factory=list)
-
-    @field_validator("answerable_scope", mode="before")
-    @classmethod
-    def _normalize_scope(cls, value: Any) -> Any:
-        return _norm_support_level(value)
-
-
-class CitationRef(LLMBaseModel):
-    chunk_id: str
-    quote: str
-
-
-class ClaimDraft(LLMBaseModel):
-    id: str = ""
+class AgentAnswerItem(LLMBaseModel):
     text: str
-    citations: list[CitationRef] = Field(default_factory=list)
+    hit_ids: list[str] = Field(default_factory=list)
 
 
-class SynthesisResult(LLMBaseModel):
-    claims: list[ClaimDraft] = Field(default_factory=list)
+class AgentAnswerBlock(LLMBaseModel):
+    type: Literal["paragraph", "list"] = "paragraph"
+    items: list[AgentAnswerItem] = Field(default_factory=list)
+
+    @field_validator("type", mode="before")
+    @classmethod
+    def _normalize_type(cls, value: Any) -> Any:
+        if not isinstance(value, str):
+            return value
+        normalized = value.strip().lower()
+        return {
+            "bullets": "list",
+            "bullet": "list",
+            "ul": "list",
+            "list": "list",
+            "paragraph": "paragraph",
+            "para": "paragraph",
+            "text": "paragraph",
+        }.get(normalized, normalized)
+
+
+class AgentFinalAnswer(LLMBaseModel):
+    blocks: list[AgentAnswerBlock] = Field(default_factory=list)
     unknown_parts: list[UnknownPart] = Field(default_factory=list)
 
 
-class CitationSupport(LLMBaseModel):
-    chunk_id: str
-    quote: str = ""
-    supports: Verdict = "no"
-    reason: str = ""
-
-    @field_validator("supports", mode="before")
-    @classmethod
-    def _normalize_supports(cls, value: Any) -> Any:
-        return _norm_verdict(value)
-
-
-class ClaimSupport(LLMBaseModel):
-    claim_id: str
+class FinalAuditVerdict(LLMBaseModel):
+    item_id: str
     supported: Verdict = "no"
+    relevant: bool = False
     reason: str = ""
-    citations: list[CitationSupport] = Field(default_factory=list)
 
     @field_validator("supported", mode="before")
     @classmethod
     def _normalize_supported(cls, value: Any) -> Any:
         return _norm_verdict(value)
 
+    @field_validator("relevant", mode="before")
+    @classmethod
+    def _normalize_relevant(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in {"yes", "true", "1", "是", "相关", "relevant"}:
+                return True
+            if normalized in {"no", "false", "0", "否", "不相关", "irrelevant"}:
+                return False
+        return value
 
-class ClaimVerificationResult(LLMBaseModel):
-    verdicts: list[ClaimSupport] = Field(default_factory=list)
+
+class FinalAuditResult(LLMBaseModel):
+    verdicts: list[FinalAuditVerdict] = Field(default_factory=list)
+    sufficient: SupportLevel = "none"
+    conflicts: list[str] = Field(default_factory=list)
+    missing_parts: list[str] = Field(default_factory=list)
+
+    @field_validator("sufficient", mode="before")
+    @classmethod
+    def _normalize_sufficient(cls, value: Any) -> Any:
+        return _norm_support_level(value)
 
 
 class CitationOut(BaseModel):
@@ -142,12 +139,23 @@ class ClaimOut(BaseModel):
     citation_numbers: list[int] = Field(default_factory=list)
 
 
+class AnswerItemOut(BaseModel):
+    text: str
+    citation_numbers: list[int] = Field(default_factory=list)
+
+
+class AnswerBlockOut(BaseModel):
+    type: Literal["paragraph", "list"] = "paragraph"
+    items: list[AnswerItemOut] = Field(default_factory=list)
+
+
 class FinalAnswer(BaseModel):
     trace_id: str
     status: AnswerStatus
     answer_text: str
     claims: list[ClaimOut] = Field(default_factory=list)
     citations: list[CitationOut] = Field(default_factory=list)
+    answer_blocks: list[AnswerBlockOut] = Field(default_factory=list)
     unknown_parts: list[UnknownPart] = Field(default_factory=list)
     refusal_reason: str | None = None
 

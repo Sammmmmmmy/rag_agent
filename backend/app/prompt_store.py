@@ -7,18 +7,16 @@ from pathlib import Path
 @dataclass(frozen=True)
 class PromptStore:
     agent_system: str
-    evidence_system: str
-    synthesis_system: str
-    claim_system: str
+    agent_answer_system: str
+    final_auditor_system: str
     versions: dict[str, str]
 
     @classmethod
     def load(cls, directory: Path) -> "PromptStore":
         names = {
             "agent": "agent.md",
-            "evidence_verifier": "evidence_verifier.md",
-            "answer_synthesizer": "answer_synthesizer.md",
-            "claim_verifier": "claim_verifier.md",
+            "agent_answer": "agent_answer.md",
+            "final_auditor": "final_auditor.md",
         }
         loaded: dict[str, str] = {}
         for key, filename in names.items():
@@ -29,13 +27,11 @@ class PromptStore:
                 raise RuntimeError(f"Unable to read prompt file {path}") from exc
         return cls(
             agent_system=loaded["agent"],
-            evidence_system=loaded["evidence_verifier"],
-            synthesis_system=loaded["answer_synthesizer"],
-            claim_system=loaded["claim_verifier"],
+            agent_answer_system=loaded["agent_answer"],
+            final_auditor_system=loaded["final_auditor"],
             versions={
-                "agent": "agent-v1",
-                "evidence_verifier": "evidence-verifier-v1",
-                "answer_synthesizer": "answer-synthesizer-v1",
-                "claim_verifier": "claim-verifier-v1",
+                "agent": "agent-v2",
+                "agent_answer": "agent-answer-v1",
+                "final_auditor": "final-auditor-v1",
             },
         )

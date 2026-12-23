@@ -2,19 +2,18 @@ from __future__ import annotations
 
 from ..config import Settings
 from ..prompt_store import PromptStore
-from ..schemas import FinalAnswer, EvidenceVerification
-from .agent import AgentRetriever
+from ..schemas import FinalAnswer
+from .agent import KnowledgeAgent
 from .answer import (
-    assemble_answer,
+    assemble_agent_answer,
     build_error_answer,
     build_refusal_answer,
 )
-from .citation import apply_claim_verification, validate_claims
+from .citation import validate_agent_answer
 from .clients import ChatClient
-from .retrieval import ChunkRecord, RetrievalService
-from .synthesis import AnswerSynthesizer
+from .final_audit import FinalAuditor
+from .retrieval import RetrievalService
 from .tracing import TraceService, TraceSession
-from .verification import ClaimVerifier, EvidenceVerifier
 
 
 class QAPipeline:
@@ -31,10 +30,8 @@ class QAPipeline:
         self.chat = chat
         self.prompts = prompts
         self.settings = settings
-        self.agent = AgentRetriever(retrieval, chat, prompts, settings)
-        self.evidence_verifier = EvidenceVerifier(chat, prompts)
-        self.synthesizer = AnswerSynthesizer(chat, prompts)
-        self.claim_verifier = ClaimVerifier(chat, prompts)
+        self.agent = KnowledgeAgent(retrieval, chat, prompts, settings)
+        self.final_auditor = FinalAuditor(chat, prompts)
 
     def answer(self, question: str) -> FinalAnswer:
         question = question.strip()
@@ -73,77 +70,89 @@ class QAPipeline:
             if not snapshot.chunks:
                 return self._finish_refusal(session, "NO_RETRIEVED_CHUNKS")
 
-            retrieval_outcome = self.agent.retrieve(question, snapshot, session)
-            candidates = retrieval_outcome.candidates
-            if not candidates:
+            outcome = self.agent.run(question, snapshot, session)
+            hits_by_id = outcome.retrieval.hits_by_id
+            if not hits_by_id:
                 return self._finish_refusal(session, "NO_RETRIEVED_CHUNKS")
 
-            stage = "evidence_verification"
-            evidence = self.evidence_verifier.verify(question, candidates, session)
-            trusted = self._trusted_chunks(candidates, evidence)
-            session.event(
-                "evidence_gate",
-                {
-                    "answerable_scope": evidence.answerable_scope,
-                    "trusted_chunk_ids": [chunk.chunk_id for chunk in trusted],
-                    "conflicts": evidence.conflicts,
-                    "missing_parts": evidence.missing_parts,
-                },
-            )
-            if evidence.conflicts:
-                return self._finish_refusal(session, "CONFLICTING_EVIDENCE")
-            if evidence.answerable_scope == "none" or not trusted:
-                return self._finish_refusal(session, "NO_TRUSTED_EVIDENCE")
-
-            stage = "answer_synthesis"
-            synthesis = self.synthesizer.synthesize(
-                question, evidence, trusted, session
-            )
-            if not synthesis.claims:
-                return self._finish_refusal(session, "NO_SUPPORTED_CLAIMS")
-
             stage = "citation_validation"
-            validation = validate_claims(synthesis, trusted)
+            validation = validate_agent_answer(outcome.final_answer, hits_by_id)
+            agent_item_count = sum(
+                len(block.items) for block in outcome.final_answer.blocks
+            )
             session.event(
                 "citation_check",
                 {
-                    "valid_claims": [claim.id for claim in validation.claims],
-                    "dropped_claims": validation.dropped_claims,
-                    "invalid_citations": validation.invalid_citations,
+                    "valid_items": [item.id for item in validation.items],
+                    "valid_claims": [item.id for item in validation.items],
+                    "dropped_items": validation.dropped_items,
+                    "dropped_claims": validation.dropped_items,
+                    "invalid_hit_refs": validation.invalid_hit_refs,
+                    "invalid_citations": validation.invalid_hit_refs,
+                    "agent_item_count": agent_item_count,
                 },
             )
-            if not validation.claims:
-                return self._finish_refusal(session, "ALL_CITATIONS_INVALID")
+            if not validation.items:
+                reason = (
+                    "NO_SUPPORTED_CLAIMS" if agent_item_count == 0 else "ALL_CITATIONS_INVALID"
+                )
+                return self._finish_refusal(session, reason)
 
-            stage = "claim_verification"
-            verification = self.claim_verifier.verify(
+            stage = "final_audit"
+            audit = self.final_auditor.audit(
                 question,
-                validation.claims,
-                {chunk.chunk_id: chunk for chunk in trusted},
+                validation.items,
+                hits_by_id,
+                outcome.final_answer.unknown_parts,
                 session,
             )
-            filtered = apply_claim_verification(validation.claims, verification)
+            if audit.conflicts:
+                return self._finish_refusal(session, "CONFLICTING_EVIDENCE")
+
+            verdict_by_id = {verdict.item_id: verdict for verdict in audit.verdicts}
+            kept = []
+            dropped_items: list[dict] = []
+            for item in validation.items:
+                verdict = verdict_by_id.get(item.id)
+                if (
+                    verdict is None
+                    or verdict.supported != "yes"
+                    or not verdict.relevant
+                ):
+                    dropped_items.append(
+                        {
+                            "item_id": item.id,
+                            "text": item.text,
+                            "reason": "FINAL_AUDIT_REJECTED",
+                            "auditor_supported": verdict.supported if verdict else None,
+                            "auditor_relevant": verdict.relevant if verdict else None,
+                            "auditor_reason": (
+                                verdict.reason if verdict else "missing verdict"
+                            ),
+                        }
+                    )
+                    continue
+                kept.append(item)
             session.event(
-                "claim_filter",
+                "final_filter",
                 {
-                    "kept_claim_ids": [claim.id for claim in filtered.claims],
-                    "dropped_claims": filtered.dropped_claims,
-                    "removed_citations": filtered.removed_citations,
+                    "kept_item_ids": [item.id for item in kept],
+                    "dropped_items": dropped_items,
                 },
             )
-            if not filtered.claims:
+            if audit.sufficient == "none":
+                return self._finish_refusal(session, "NO_TRUSTED_EVIDENCE")
+            if not kept:
                 return self._finish_refusal(session, "NO_SUPPORTED_CLAIMS")
 
             stage = "final_assembly"
-            dropped_claim_count = len(validation.dropped_claims) + len(
-                filtered.dropped_claims
-            )
-            final = assemble_answer(
+            dropped_count = len(validation.dropped_items) + len(dropped_items)
+            final = assemble_agent_answer(
                 trace_id,
-                evidence,
-                synthesis,
-                filtered.claims,
-                dropped_claim_count,
+                kept,
+                audit,
+                outcome.final_answer.unknown_parts,
+                dropped_count,
             )
             session.event("final_answer", self._final_payload(final))
             session.finish(final)
@@ -170,23 +179,6 @@ class QAPipeline:
             "citation_count": len(final.citations),
             "final_answer": final.model_dump(mode="json"),
         }
-
-    @staticmethod
-    def _trusted_chunks(
-        candidates: list[ChunkRecord], evidence: EvidenceVerification
-    ) -> list[ChunkRecord]:
-        by_id = {assessment.chunk_id: assessment for assessment in evidence.evidence}
-        trusted: list[ChunkRecord] = []
-        for chunk in candidates:
-            assessment = by_id.get(chunk.chunk_id)
-            if (
-                assessment is not None
-                and assessment.trusted
-                and assessment.relevant
-                and assessment.answer_support in {"full", "partial"}
-            ):
-                trusted.append(chunk)
-        return trusted
 
     def _finish_refusal(self, session: TraceSession, reason: str) -> FinalAnswer:
         final = build_refusal_answer(session.trace_id, reason)

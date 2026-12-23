@@ -23,12 +23,23 @@ export interface UnknownPart {
   reason: string;
 }
 
+export interface AnswerItem {
+  text: string;
+  citation_numbers: number[];
+}
+
+export interface AnswerBlock {
+  type: 'paragraph' | 'list';
+  items: AnswerItem[];
+}
+
 export interface FinalAnswer {
   trace_id: string;
   status: AnswerStatus;
   answer_text: string;
   claims: Claim[];
   citations: Citation[];
+  answer_blocks?: AnswerBlock[];
   unknown_parts: UnknownPart[];
   refusal_reason: string | null;
 }

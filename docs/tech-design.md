@@ -1,12 +1,20 @@
-# 技术方案（v0.2）：客服团队内部知识库问答工具
+# 技术方案（v0.3）：客服团队内部知识库问答工具
 
 | 项目 | 内容 |
 | --- | --- |
-| 版本 | v0.2 |
+| 版本 | v0.3 |
 | 日期 | 2026-12-23 |
-| 状态 | 初稿，待评审 |
+| 状态 | 实现已按 v0.3 简化；v0.2 的三层校验链路为历史设计 |
 | 依据 | [需求分析文档 v1.1](requirements.md)、[技术调研结论](tech-research.md)、[RAG 架构调研](research/rag-architecture.md)、[RAG 评测调研](research/rag-evaluation.md)、[评测阈值与人工复核调研](research/rag-eval-thresholds.md) |
 | 范围 | 需求基线、系统架构、答案链路、知识库检索、数据与接口、Web 界面、本地运行、评测与实现计划 |
+
+> **v0.3 实现变更（2026-12-23）**
+>
+> 当前代码已把 v0.2 的“Evidence Verifier → Answer Synthesizer → Claim Verifier”收敛为：
+> **Agent 自主检索 → 同一 Agent 基于检索命中生成最终答案 + 检索 hit 引用 → 确定性引用校验 → 一次独立最终审核**。
+> 引用粒度为检索 chunk：一个检索 hit 一个引用编号，引用原文即该次检索命中的 chunk 原文，不再由二次综合器切句。
+> 本文档第 2-4 节保留 v0.2 的完整设计过程，作为历史方案；当前实现口径以 [README](../README.md) 的“设计要点”和 `backend/app/prompts/` 下的 `agent.md`、`agent_answer.md`、`final_auditor.md` 为准。
+
 
 ## 1. 目标与设计原则
 

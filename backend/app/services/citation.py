@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
 
-from ..schemas import ClaimVerificationResult, SynthesisResult
+from ..schemas import AgentFinalAnswer
 from .retrieval import ChunkRecord
 
 
@@ -19,197 +18,103 @@ class ValidatedCitation:
 
 
 @dataclass(frozen=True)
-class ValidatedClaim:
+class ValidatedAnswerItem:
     id: str
     text: str
+    block_index: int
+    block_type: str
+    hit_ids: list[str]
     citations: list[ValidatedCitation]
 
 
 @dataclass
-class CitationValidationOutcome:
-    claims: list[ValidatedClaim] = field(default_factory=list)
-    dropped_claims: list[dict] = field(default_factory=list)
-    invalid_citations: list[dict] = field(default_factory=list)
+class AnswerItemValidationOutcome:
+    items: list[ValidatedAnswerItem] = field(default_factory=list)
+    dropped_items: list[dict] = field(default_factory=list)
+    invalid_hit_refs: list[dict] = field(default_factory=list)
 
 
-@dataclass
-class ClaimFilterOutcome:
-    claims: list[ValidatedClaim] = field(default_factory=list)
-    dropped_claims: list[dict] = field(default_factory=list)
-    removed_citations: list[dict] = field(default_factory=list)
+def validate_agent_answer(
+    final_answer: AgentFinalAnswer,
+    hits_by_id: dict[str, ChunkRecord],
+) -> AnswerItemValidationOutcome:
+    """Validate that every final answer item cites an actual retrieval hit.
 
+    Citations are hit-level: one retrieval hit is one citation source, and its
+    quote is the original chunk content. No second model re-splits the chunk
+    into smaller quotes.
+    """
 
-def _normalized_with_positions(text: str) -> tuple[str, list[int], list[int]]:
-    chars: list[str] = []
-    starts: list[int] = []
-    ends: list[int] = []
-    index = 0
-    while index < len(text):
-        if text[index].isspace():
-            end = index + 1
-            while end < len(text) and text[end].isspace():
-                end += 1
-            chars.append(" ")
-            starts.append(index)
-            ends.append(end)
-            index = end
-        else:
-            chars.append(text[index])
-            starts.append(index)
-            ends.append(index + 1)
-            index += 1
-    return "".join(chars), starts, ends
-
-
-def _normalize_quote(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip()
-
-
-def _find_quote(content: str, quote: str) -> tuple[int, int] | None:
-    normalized_quote = _normalize_quote(quote)
-    if not normalized_quote:
-        return None
-    normalized_content, starts, ends = _normalized_with_positions(content)
-    position = normalized_content.find(normalized_quote)
-    if position < 0:
-        return None
-    start = starts[position]
-    end = ends[position + len(normalized_quote) - 1]
-    return start, end
-
-
-def validate_claims(
-    synthesis: SynthesisResult,
-    trusted_chunks: list[ChunkRecord],
-) -> CitationValidationOutcome:
-    by_id = {chunk.chunk_id: chunk for chunk in trusted_chunks}
-    outcome = CitationValidationOutcome()
-    used_ids: set[str] = set()
-
-    for index, draft in enumerate(synthesis.claims):
-        base_id = draft.id.strip() or f"c{index + 1}"
-        claim_id = base_id
-        suffix = 2
-        while claim_id in used_ids:
-            claim_id = f"{base_id}-{suffix}"
-            suffix += 1
-        used_ids.add(claim_id)
-
-        text = draft.text.strip()
-        if not text:
-            outcome.dropped_claims.append(
-                {"claim_id": claim_id, "text": draft.text, "reason": "EMPTY_CLAIM"}
-            )
-            continue
-
-        validated: list[ValidatedCitation] = []
-        seen_citations: set[tuple[str, str]] = set()
-        for citation in draft.citations:
-            chunk = by_id.get(citation.chunk_id)
-            if chunk is None:
-                outcome.invalid_citations.append(
+    outcome = AnswerItemValidationOutcome()
+    item_number = 0
+    seen_invalid: set[tuple[str, str]] = set()
+    for block_index, block in enumerate(final_answer.blocks):
+        for item_index, item in enumerate(block.items):
+            item_number += 1
+            item_id = f"a{item_number}"
+            text = item.text.strip()
+            if not text:
+                outcome.dropped_items.append(
                     {
-                        "claim_id": claim_id,
-                        "chunk_id": citation.chunk_id,
-                        "quote": citation.quote,
-                        "reason": "CHUNK_NOT_TRUSTED",
+                        "item_id": item_id,
+                        "text": item.text,
+                        "reason": "EMPTY_ITEM",
                     }
                 )
                 continue
-            match = _find_quote(chunk.content, citation.quote)
-            if match is None:
-                outcome.invalid_citations.append(
+
+            hit_ids: list[str] = []
+            citations: list[ValidatedCitation] = []
+            seen_hits: set[str] = set()
+            for hit_id in item.hit_ids:
+                hit_id = hit_id.strip()
+                if not hit_id or hit_id in seen_hits:
+                    continue
+                seen_hits.add(hit_id)
+                chunk = hits_by_id.get(hit_id)
+                if chunk is None:
+                    key = (item_id, hit_id)
+                    if key not in seen_invalid:
+                        seen_invalid.add(key)
+                        outcome.invalid_hit_refs.append(
+                            {
+                                "item_id": item_id,
+                                "hit_id": hit_id,
+                                "reason": "HIT_NOT_RETRIEVED",
+                            }
+                        )
+                    continue
+                hit_ids.append(hit_id)
+                citations.append(
+                    ValidatedCitation(
+                        chunk_id=chunk.chunk_id,
+                        doc_id=chunk.doc_id,
+                        doc_name=chunk.doc_name,
+                        heading_path=list(chunk.heading_path),
+                        quote=chunk.content,
+                        char_start=chunk.char_start,
+                        char_end=chunk.char_end,
+                    )
+                )
+            if not citations:
+                outcome.dropped_items.append(
                     {
-                        "claim_id": claim_id,
-                        "chunk_id": citation.chunk_id,
-                        "quote": citation.quote,
-                        "reason": "QUOTE_NOT_FOUND",
+                        "item_id": item_id,
+                        "text": text,
+                        "reason": "NO_RETRIEVED_HIT",
+                        "block_index": block_index,
+                        "item_index": item_index,
                     }
                 )
                 continue
-            relative_start, relative_end = match
-            actual_quote = chunk.content[relative_start:relative_end]
-            key = (chunk.chunk_id, actual_quote)
-            if key in seen_citations:
-                continue
-            seen_citations.add(key)
-            validated.append(
-                ValidatedCitation(
-                    chunk_id=chunk.chunk_id,
-                    doc_id=chunk.doc_id,
-                    doc_name=chunk.doc_name,
-                    heading_path=list(chunk.heading_path),
-                    quote=actual_quote,
-                    char_start=chunk.char_start + relative_start,
-                    char_end=chunk.char_start + relative_end,
+            outcome.items.append(
+                ValidatedAnswerItem(
+                    id=item_id,
+                    text=text,
+                    block_index=block_index,
+                    block_type=block.type,
+                    hit_ids=hit_ids,
+                    citations=citations,
                 )
             )
-        if not validated:
-            outcome.dropped_claims.append(
-                {
-                    "claim_id": claim_id,
-                    "text": text,
-                    "reason": "NO_VALID_CITATIONS",
-                }
-            )
-            continue
-        outcome.claims.append(ValidatedClaim(id=claim_id, text=text, citations=validated))
-    return outcome
-
-
-def apply_claim_verification(
-    claims: list[ValidatedClaim],
-    verification: ClaimVerificationResult,
-) -> ClaimFilterOutcome:
-    verdict_by_id = {verdict.claim_id: verdict for verdict in verification.verdicts}
-    outcome = ClaimFilterOutcome()
-    for claim in claims:
-        verdict = verdict_by_id.get(claim.id)
-        if verdict is None or verdict.supported != "yes":
-            outcome.dropped_claims.append(
-                {
-                    "claim_id": claim.id,
-                    "text": claim.text,
-                    "reason": "CLAIM_NOT_SUPPORTED",
-                    "verifier_reason": verdict.reason if verdict else "missing verdict",
-                }
-            )
-            continue
-
-        support_by_key = {
-            (citation.chunk_id, citation.quote): citation
-            for citation in verdict.citations
-        }
-        support_by_chunk: dict[str, list] = {}
-        for citation in verdict.citations:
-            support_by_chunk.setdefault(citation.chunk_id, []).append(citation)
-
-        kept: list[ValidatedCitation] = []
-        for citation in claim.citations:
-            support = support_by_key.get((citation.chunk_id, citation.quote))
-            if support is None:
-                same_chunk = support_by_chunk.get(citation.chunk_id, [])
-                if len(same_chunk) == 1:
-                    support = same_chunk[0]
-            if support is not None and support.supports == "no":
-                outcome.removed_citations.append(
-                    {
-                        "claim_id": claim.id,
-                        "chunk_id": citation.chunk_id,
-                        "quote": citation.quote,
-                        "reason": support.reason,
-                    }
-                )
-                continue
-            kept.append(citation)
-        if not kept:
-            outcome.dropped_claims.append(
-                {
-                    "claim_id": claim.id,
-                    "text": claim.text,
-                    "reason": "NO_SUPPORTED_CITATIONS",
-                }
-            )
-            continue
-        outcome.claims.append(ValidatedClaim(id=claim.id, text=claim.text, citations=kept))
     return outcome

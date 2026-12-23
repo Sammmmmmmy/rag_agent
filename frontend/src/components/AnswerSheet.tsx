@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { tracePath } from '../lib/links';
 import type { FinalAnswer } from '../lib/types';
+import { AnswerBlocks } from './AnswerBlocks';
 import { AnswerText } from './AnswerText';
 import { CitationList } from './CitationList';
 import { StatusStamp } from './StatusStamp';
@@ -24,7 +25,14 @@ export function AnswerSheet({
         <StatusStamp status={answer.status} />
       </div>
       <div className="answer-copy">
-        {answer.answer_text ? (
+        {answer.answer_blocks && answer.answer_blocks.length > 0 ? (
+          <AnswerBlocks
+            blocks={answer.answer_blocks}
+            citations={answer.citations}
+            traceId={answer.trace_id}
+            unknownParts={answer.unknown_parts}
+          />
+        ) : answer.answer_text ? (
           <AnswerText
             text={answer.answer_text}
             citations={answer.citations}
