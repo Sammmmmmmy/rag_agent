@@ -16,27 +16,21 @@ function BrandMark() {
   return (
     <svg
       className="brand-mark"
-      width="36"
-      height="36"
-      viewBox="0 0 40 40"
+      viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
     >
       <path
-        d="M20 34V18"
+        d="M5.2 6.2h13.6v9.7h-7.6L6.4 19v-3.1H5.2V6.2Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8.4 9.7h7.2M8.4 12.7h4.6"
         stroke="currentColor"
         strokeWidth="1.7"
         strokeLinecap="round"
-      />
-      <path
-        d="M20 20C14.2 20 10.2 16.4 9 9.6c6.1 0 10.1 3.7 11 10.4Z"
-        fill="currentColor"
-        fillOpacity=".78"
-      />
-      <path
-        d="M20 25c5.8 0 9.8-3.6 11-10.4-6.1 0-10.1 3.7-11 10.4Z"
-        fill="currentColor"
-        fillOpacity=".4"
       />
     </svg>
   );
@@ -92,11 +86,11 @@ export function AppShell() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <Link className="brand" to="/chat" aria-label="青禾知识台">
+        <Link className="brand" to="/chat" aria-label="客服知识库">
           <BrandMark />
           <span className="brand-text">
-            <span className="brand-name">青禾</span>
-            <span className="brand-sub">知识台</span>
+            <span className="brand-name">客服知识库</span>
+            <span className="brand-sub">内部问答</span>
           </span>
         </Link>
         <nav className="nav" aria-label="主导航">
@@ -112,13 +106,6 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
-        <div className="sidebar-foot">
-          <p className="sidebar-promise">
-            <span className="sidebar-dot" />
-            本地知识库
-          </p>
-          <p className="sidebar-note">文档保存在本机</p>
-        </div>
       </aside>
         <div className="workspace">
           <header className="topbar">
@@ -126,13 +113,6 @@ export function AppShell() {
               <span className="topbar-root">工作台</span>
               <span className="topbar-divider" aria-hidden="true">/</span>
               <span className="topbar-current">{section}</span>
-            </div>
-            <div className="topbar-actions">
-              <span className="topbar-status">
-                <span className="topbar-status-dot" aria-hidden="true" />
-                仅依据已导入文档
-              </span>
-              <span className="topbar-badge">本地运行</span>
             </div>
           </header>
           <main className="main">

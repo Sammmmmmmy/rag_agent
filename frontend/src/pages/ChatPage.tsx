@@ -59,14 +59,7 @@ export function ChatPage() {
       <div className="page chat-page">
         <section className="chat-hero">
           <div className="hero-panel">
-            <span className="hero-badge">
-              <span className="hero-badge-dot" aria-hidden="true" />
-              青禾客服知识库
-            </span>
             <h1 className="hero-title">向知识库提问</h1>
-            <p className="hero-lede">
-              回答只从已导入的客服文档中取证。每条事实都附原文来源，找不到依据时会直接说不知道。
-            </p>
             <QuestionComposer
               value={draft}
               onChange={setDraft}

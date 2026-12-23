@@ -70,7 +70,6 @@ export function QuestionComposer({
       </button>
       <div className="composer-hint">
         <span>Enter 提交 · Shift + Enter 换行</span>
-        <span className="composer-hint-note">仅使用已导入的青禾文档</span>
       </div>
     </form>
   );
