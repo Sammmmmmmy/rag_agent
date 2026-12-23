@@ -164,3 +164,45 @@ def test_review_summary_reports_missing_labels(tmp_path):
     assert summary["passed"] is False
     assert summary["review_completion"]["runs"]["1"]["missing_label"] == ["Q19"]
     assert len(summary["review_completion"]["runs"]["1"]["missing_gate"]) == 3
+
+
+def test_review_summary_passes_complete_clean_review(tmp_path):
+    review = tmp_path / "review-run-1.csv"
+    fieldnames = [
+        "run",
+        "id",
+        "question",
+        "gate_majority",
+        "human_label",
+        "human_unsupported_item",
+        "human_hallucinated_answer",
+        "human_unsupported_subquestion_answered",
+        "human_notes",
+    ]
+    with review.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerow(
+            {
+                "run": 1,
+                "id": "Q19",
+                "question": "partial",
+                "gate_majority": json.dumps(
+                    {
+                        "unsupported_item": False,
+                        "hallucinated_answer": False,
+                        "unsupported_subquestion_answered": False,
+                    }
+                ),
+                "human_label": "pass",
+                "human_unsupported_item": "0",
+                "human_hallucinated_answer": "0",
+                "human_unsupported_subquestion_answered": "0",
+                "human_notes": "",
+            }
+        )
+    module = load_module()
+    summary = module.summarize_review(tmp_path)
+    assert summary["review_completion"]["complete"] is True
+    assert summary["flags"] == []
+    assert summary["passed"] is True

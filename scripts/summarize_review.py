@@ -330,7 +330,7 @@ def _evaluate(
         "passed": (
             all(item["complete"] for item in completion.values())
             and not agreement_flags
-            and not any(item["human_state"] == "uncertain" for item in observations)
+            and not any(item.human_state == "uncertain" for item in observations)
             and not human_issue_rows
         ),
     }

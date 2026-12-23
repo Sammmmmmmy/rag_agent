@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "run_id": "20261223T093245Z",
-  "status": "automated_baseline_completed_human_review_pending",
+  "status": "automated_baseline_completed_human_review_passed",
   "baseline_passed": true,
   "application_commit": "7d793df568389a07ca8ad669a712a86d2624bd08",
   "review_sample": [
@@ -26,8 +26,8 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "1f179d98ae62abcc243af4c98278cc0e3ea2ccc97b09f350ccb374674912b08a",
-      "bytes": 2389
+      "sha256": "667c99c18175e559f36a08196adbfee3b820eb2c6a28948503f536fee376c0cb",
+      "bytes": 2621
     },
     {
       "path": "eval.db",
@@ -45,14 +45,29 @@
       "bytes": 5906
     },
     {
+      "path": "review-merged.csv",
+      "sha256": "414db250a0d158c8b8bbe64944630780ffa2cb6b2b5967bbb19c3b7740446241",
+      "bytes": 34174
+    },
+    {
       "path": "review-run-1.csv",
-      "sha256": "1575f45e2f60e007b5cbf6b2fcece7105f5b8e066012b5d52877c52f222e2618",
-      "bytes": 16046
+      "sha256": "5baf25e95c75887015adb04223653f795cfffa5a327fa4ca466f8c74b09febd1",
+      "bytes": 16268
     },
     {
       "path": "review-run-2.csv",
-      "sha256": "9b88479f0dec8731d1c9e96b3a24649036b35d86125a0d076e3d5c33640bb0c2",
-      "bytes": 16865
+      "sha256": "a8731af9dfe0497f5345c8475c2c4702e3039daae9779e49571792e382f069f7",
+      "bytes": 17090
+    },
+    {
+      "path": "review-summary.json",
+      "sha256": "3b5ccb35d12ac0698b4fb43e20286c5c7925e4781172e8166a55f10667d33fbf",
+      "bytes": 26598
+    },
+    {
+      "path": "review-summary.md",
+      "sha256": "dca3cfb5d369faf450b16e25585d0454f5064dc76043965380a1f0b53c1e1d06",
+      "bytes": 1804
     },
     {
       "path": "traces.jsonl",
@@ -60,5 +75,21 @@
       "bytes": 935537
     }
   ],
-  "note": "Automated baseline results. Human review fields in review-run-*.csv are empty; review-summary is not generated yet."
+  "note": "Automated baseline completed and human review passed. Soft targets hit_at_5/ndcg_at_5/mrr_at_10 missed but are diagnostic per plan.",
+  "human_review": {
+    "passed": true,
+    "rows": 41,
+    "pass_rows": 41,
+    "issue_rows": 0,
+    "uncertain_rows": 0,
+    "gate_agreement": 1.0,
+    "gate_kappa": null,
+    "disagreements": 0,
+    "flags": 0
+  },
+  "soft_target_misses": [
+    "hit_at_5",
+    "ndcg_at_5",
+    "mrr_at_10"
+  ]
 }

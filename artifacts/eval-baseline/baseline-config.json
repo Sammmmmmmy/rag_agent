@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "automated_baseline_completed_human_review_pending",
+  "status": "automated_baseline_completed_human_review_passed",
   "prepared_at": "2026-12-23T09:19:54+00:00",
   "application_commit": "7d793df568389a07ca8ad669a712a86d2624bd08",
   "eval_script": "scripts/run_eval.py",
@@ -186,7 +186,7 @@
   },
   "notes": [
     "本文件只记录配置和方法，不包含 API Key。",
-    "自动基线已执行；artifacts 中的人工复核字段仍为待填。",
+    "自动基线已执行；人工复核通过；软目标 3 项为诊断性未达阈值。",
     "评测执行前必须核对 eval_set sha256、应用 commit 和 prompt versions。",
     "复核汇总脚本为 scripts/summarize_review.py；标签和一致性规则见 review 字段。"
   ],
@@ -194,6 +194,12 @@
     "run_id": "20261223T093245Z",
     "archived_at": "artifacts/eval-baseline/results/20261223T093245Z/",
     "baseline_passed": true,
-    "human_review": "pending"
+    "human_review": "passed",
+    "human_review_summary": "artifacts/eval-baseline/results/20261223T093245Z/review-summary.md",
+    "soft_target_misses": [
+      "hit_at_5",
+      "ndcg_at_5",
+      "mrr_at_10"
+    ]
   }
 }

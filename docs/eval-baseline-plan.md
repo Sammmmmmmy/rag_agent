@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 状态 | **自动基线已执行（硬门禁通过），人工复核待完成** |
+| 状态 | **自动基线已执行（硬门禁通过）；人工复核通过；软目标 3 项未达阈值** |
 | 版本 | 1.0 |
 | 日期 | 2026-12-23 |
 | 应用/评测代码 commit | `7d793df568389a07ca8ad669a712a86d2624bd08` |
@@ -11,7 +11,7 @@
 | 文档 | 10 篇，`data/demo_docs/` |
 | 输入与评审材料 | [artifacts/eval-baseline/](../artifacts/eval-baseline/) |
 
-> 本方案经评审后已执行。自动基线结果已归档到 `artifacts/eval-baseline/results/20261223T093245Z/`；`review-run-*.csv` 的人工标签尚未填写，人工复核待完成。
+> 本方案经评审后已执行。自动基线和人工复核均已完成并通过，结果与复核汇总归档在 `artifacts/eval-baseline/results/20261223T093245Z/`。
 
 ## 1. 目标与范围
 
@@ -310,10 +310,6 @@
   - Run 1 复核表 20 行、Run 2 复核表 21 行；基础样本 17 题，另含自动异常题。
   - Q04 自动结果为 `partial`，要点覆盖 0.667，未覆盖“R1 Pro 官方零售价 2499 元”这个要点；已进入复核表。
   - 其他异常包括检索轮次达到上限、直接检索 Hit@5 未命中等，详见报告和 `review-run-*.csv` 的 `anomaly_reasons`。
-- 人工复核状态：**待完成**。复核人填写 `review-run-*.csv` 后运行：
-
-  ```bash
-  .venv/bin/python scripts/summarize_review.py --input-dir artifacts/eval-baseline/results/20261223T093245Z
-  ```
-
-自动结果不等同于人工验收；人工复核完成后才形成最终验收结论。
+- 人工复核状态：**已完成并通过**。41/41 行 pass、无 issue/uncertain；硬门禁 judge-人工 72/72 一致，原始一致率 1.000，Cohen's κ 因缺少阳性样本为 n/a；无分歧、无 flag。复核定稿见 [review-summary.md](../artifacts/eval-baseline/results/20261223T093245Z/review-summary.md)。
+- Q04 人工复核为 pass，备注为“问题只问售价是否包含安装服务，未询问具体售价，2499 元不作为本题必需要点”。自动 judge 的 19/20 与 0.983 属于评测集 Q04 rubrics 过指定；正式自动报告不改，人工结论为准。若未来要对齐自动指标，建议新建评测集版本（如 v1.0.1）修正 Q04 并重跑，不修改本次基线。
+- 最终结论：硬门禁与人工复核均通过；软目标 3 项（Hit@5 / nDCG@5 / MRR@10）未达阈值，作为后续检索排序优化项记录。

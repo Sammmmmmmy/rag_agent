@@ -1,6 +1,6 @@
 # 评测基线评审材料（artifacts）
 
-> 本目录包含评审输入与已执行的自动基线结果；**人工复核待完成**，自动结果不等同于人工验收。
+> 本目录包含评审输入、自动基线结果和人工复核汇总；**自动基线硬门禁与人工复核均已通过**，软目标 3 项未达阈值。
 
 评测方案（含数据构成、运行协议、硬门禁、软目标和人工复核口径）在 docs：
 
@@ -23,6 +23,6 @@
 约束：
 
 - 评测集权威源仍是 `data/eval/rag_eval_set.yaml`；本目录 `eval-set-v1.0.0.yaml` 是评审快照，SHA-256 必须一致。
-- 自动基线已执行，`report.md`、`report.json`、`review-run-*.csv`、Trace 和评测库已归档到 [`results/20261223T093245Z/`](results/20261223T093245Z/)；复核后的人工标签和 `review-summary.*` 需要在该目录补入。
+- 自动基线已执行，`report.md`、`report.json`、`review-run-*.csv`、Trace、评测库以及复核后的 `review-summary.*`、`review-merged.csv` 已归档到 [`results/20261223T093245Z/`](results/20261223T093245Z/)。
 - 不在本目录保存 API Key。
 - 人工复核只由需求方 1 人完成；基础 17 题 + 全部异常题。runner 生成待填复核表，复核后运行 `scripts/summarize_review.py` 汇总并计算一致率/κ，口径见方案第 3.6 节。

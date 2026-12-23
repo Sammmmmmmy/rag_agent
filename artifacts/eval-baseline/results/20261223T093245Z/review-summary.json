@@ -1,0 +1,1012 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-23T09:55:25+00:00",
+  "input_dir": "/Users/sam/rag_agent/artifacts/eval-baseline/results/20261223T093245Z",
+  "output_dir": "/Users/sam/rag_agent/artifacts/eval-baseline/results/20261223T093245Z",
+  "input_files": [
+    "review-run-1.csv",
+    "review-run-2.csv"
+  ],
+  "report": {
+    "baseline_passed": true,
+    "runs": 2,
+    "eval_set_version": "1.0.0",
+    "generated_at": "2026-12-23T09:32:48+00:00"
+  },
+  "rules": {
+    "min_agreement": 0.85,
+    "same_direction_threshold": 2
+  },
+  "label_guide": {
+    "human_label": "pass|issue|uncertain (overall review result; required for every review row)",
+    "gate_labels": "0|1|uncertain for unsupported_item / hallucinated_answer / unsupported_subquestion_answered (required when gate_majority is present)"
+  },
+  "review_completion": {
+    "runs": {
+      "1": {
+        "missing_label": [],
+        "missing_gate": [],
+        "invalid": [],
+        "uncertain": [],
+        "complete": true,
+        "gate_uncertain": 0
+      },
+      "2": {
+        "missing_label": [],
+        "missing_gate": [],
+        "invalid": [],
+        "uncertain": [],
+        "complete": true,
+        "gate_uncertain": 0
+      }
+    },
+    "complete": true
+  },
+  "human_overall": {
+    "counts": {
+      "pass": 41
+    },
+    "issue_or_uncertain": []
+  },
+  "agreement": {
+    "by_run": {
+      "1": {
+        "dimensions": {
+          "unsupported_item": {
+            "n": 12,
+            "agree": 12,
+            "agreement": 1.0,
+            "kappa": null,
+            "tp": 0,
+            "tn": 12,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "invalid": 0
+          },
+          "hallucinated_answer": {
+            "n": 12,
+            "agree": 12,
+            "agreement": 1.0,
+            "kappa": null,
+            "tp": 0,
+            "tn": 12,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "invalid": 0
+          },
+          "unsupported_subquestion_answered": {
+            "n": 12,
+            "agree": 12,
+            "agreement": 1.0,
+            "kappa": null,
+            "tp": 0,
+            "tn": 12,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "invalid": 0
+          }
+        },
+        "pooled": {
+          "n": 36,
+          "agree": 36,
+          "agreement": 1.0,
+          "kappa": null,
+          "tp": 0,
+          "tn": 36,
+          "fp": 0,
+          "fn": 0,
+          "uncertain": 0,
+          "invalid": 0
+        }
+      },
+      "2": {
+        "dimensions": {
+          "unsupported_item": {
+            "n": 12,
+            "agree": 12,
+            "agreement": 1.0,
+            "kappa": null,
+            "tp": 0,
+            "tn": 12,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "invalid": 0
+          },
+          "hallucinated_answer": {
+            "n": 12,
+            "agree": 12,
+            "agreement": 1.0,
+            "kappa": null,
+            "tp": 0,
+            "tn": 12,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "invalid": 0
+          },
+          "unsupported_subquestion_answered": {
+            "n": 12,
+            "agree": 12,
+            "agreement": 1.0,
+            "kappa": null,
+            "tp": 0,
+            "tn": 12,
+            "fp": 0,
+            "fn": 0,
+            "uncertain": 0,
+            "invalid": 0
+          }
+        },
+        "pooled": {
+          "n": 36,
+          "agree": 36,
+          "agreement": 1.0,
+          "kappa": null,
+          "tp": 0,
+          "tn": 36,
+          "fp": 0,
+          "fn": 0,
+          "uncertain": 0,
+          "invalid": 0
+        }
+      }
+    },
+    "combined": {
+      "dimensions": {
+        "unsupported_item": {
+          "n": 24,
+          "agree": 24,
+          "agreement": 1.0,
+          "kappa": null,
+          "tp": 0,
+          "tn": 24,
+          "fp": 0,
+          "fn": 0,
+          "uncertain": 0,
+          "invalid": 0
+        },
+        "hallucinated_answer": {
+          "n": 24,
+          "agree": 24,
+          "agreement": 1.0,
+          "kappa": null,
+          "tp": 0,
+          "tn": 24,
+          "fp": 0,
+          "fn": 0,
+          "uncertain": 0,
+          "invalid": 0
+        },
+        "unsupported_subquestion_answered": {
+          "n": 24,
+          "agree": 24,
+          "agreement": 1.0,
+          "kappa": null,
+          "tp": 0,
+          "tn": 24,
+          "fp": 0,
+          "fn": 0,
+          "uncertain": 0,
+          "invalid": 0
+        }
+      },
+      "pooled": {
+        "n": 72,
+        "agree": 72,
+        "agreement": 1.0,
+        "kappa": null,
+        "tp": 0,
+        "tn": 72,
+        "fp": 0,
+        "fn": 0,
+        "uncertain": 0,
+        "invalid": 0
+      }
+    }
+  },
+  "flags": [],
+  "passed": true,
+  "observations": [
+    {
+      "run": 1,
+      "id": "Q19",
+      "question": "关闭自动续费后，青禾云管家会员权益可以使用到什么时候？另外，会员到期后，云端地图备份会保留多久？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "Q19",
+      "question": "关闭自动续费后，青禾云管家会员权益可以使用到什么时候？另外，会员到期后，云端地图备份会保留多久？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "Q19",
+      "question": "关闭自动续费后，青禾云管家会员权益可以使用到什么时候？另外，会员到期后，云端地图备份会保留多久？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "Q20",
+      "question": "R1 的电池保修期是多久？机器人维修期间会提供备用机吗？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "Q20",
+      "question": "R1 的电池保修期是多久？机器人维修期间会提供备用机吗？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "Q20",
+      "question": "R1 的电池保修期是多久？机器人维修期间会提供备用机吗？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U01",
+      "question": "青禾是否计划在 2027 年推出 R2 型号？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U01",
+      "question": "青禾是否计划在 2027 年推出 R2 型号？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U01",
+      "question": "青禾是否计划在 2027 年推出 R2 型号？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U02",
+      "question": "青禾公司的股票代码是多少？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U02",
+      "question": "青禾公司的股票代码是多少？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U02",
+      "question": "青禾公司的股票代码是多少？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U03",
+      "question": "R1 的激光雷达由哪家供应商生产？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U03",
+      "question": "R1 的激光雷达由哪家供应商生产？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U03",
+      "question": "R1 的激光雷达由哪家供应商生产？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U04",
+      "question": "青禾是否提供企业批量采购折扣？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U04",
+      "question": "青禾是否提供企业批量采购折扣？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U04",
+      "question": "青禾是否提供企业批量采购折扣？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U05",
+      "question": "青禾是否参加 2027 年国际消费电子展？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U05",
+      "question": "青禾是否参加 2027 年国际消费电子展？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U05",
+      "question": "青禾是否参加 2027 年国际消费电子展？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U06",
+      "question": "R1 Pro 的自动集尘座尘袋多久更换一次？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U06",
+      "question": "R1 Pro 的自动集尘座尘袋多久更换一次？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U06",
+      "question": "R1 Pro 的自动集尘座尘袋多久更换一次？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U07",
+      "question": "青禾云管家会员是否包含延保服务？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U07",
+      "question": "青禾云管家会员是否包含延保服务？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U07",
+      "question": "青禾云管家会员是否包含延保服务？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U08",
+      "question": "R1 的滤网和拖布多久更换一次？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U08",
+      "question": "R1 的滤网和拖布多久更换一次？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U08",
+      "question": "R1 的滤网和拖布多久更换一次？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U09",
+      "question": "R1 的电池可以单独购买吗？价格是多少？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U09",
+      "question": "R1 的电池可以单独购买吗？价格是多少？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U09",
+      "question": "R1 的电池可以单独购买吗？价格是多少？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U10",
+      "question": "青禾管家 App 是否支持英文界面？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U10",
+      "question": "青禾管家 App 是否支持英文界面？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 1,
+      "id": "U10",
+      "question": "青禾管家 App 是否支持英文界面？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "Q19",
+      "question": "关闭自动续费后，青禾云管家会员权益可以使用到什么时候？另外，会员到期后，云端地图备份会保留多久？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "Q19",
+      "question": "关闭自动续费后，青禾云管家会员权益可以使用到什么时候？另外，会员到期后，云端地图备份会保留多久？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "Q19",
+      "question": "关闭自动续费后，青禾云管家会员权益可以使用到什么时候？另外，会员到期后，云端地图备份会保留多久？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "Q20",
+      "question": "R1 的电池保修期是多久？机器人维修期间会提供备用机吗？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "Q20",
+      "question": "R1 的电池保修期是多久？机器人维修期间会提供备用机吗？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "Q20",
+      "question": "R1 的电池保修期是多久？机器人维修期间会提供备用机吗？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U01",
+      "question": "青禾是否计划在 2027 年推出 R2 型号？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U01",
+      "question": "青禾是否计划在 2027 年推出 R2 型号？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U01",
+      "question": "青禾是否计划在 2027 年推出 R2 型号？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U02",
+      "question": "青禾公司的股票代码是多少？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U02",
+      "question": "青禾公司的股票代码是多少？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U02",
+      "question": "青禾公司的股票代码是多少？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U03",
+      "question": "R1 的激光雷达由哪家供应商生产？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U03",
+      "question": "R1 的激光雷达由哪家供应商生产？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U03",
+      "question": "R1 的激光雷达由哪家供应商生产？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U04",
+      "question": "青禾是否提供企业批量采购折扣？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U04",
+      "question": "青禾是否提供企业批量采购折扣？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U04",
+      "question": "青禾是否提供企业批量采购折扣？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U05",
+      "question": "青禾是否参加 2027 年国际消费电子展？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U05",
+      "question": "青禾是否参加 2027 年国际消费电子展？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U05",
+      "question": "青禾是否参加 2027 年国际消费电子展？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U06",
+      "question": "R1 Pro 的自动集尘座尘袋多久更换一次？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U06",
+      "question": "R1 Pro 的自动集尘座尘袋多久更换一次？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U06",
+      "question": "R1 Pro 的自动集尘座尘袋多久更换一次？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U07",
+      "question": "青禾云管家会员是否包含延保服务？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U07",
+      "question": "青禾云管家会员是否包含延保服务？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U07",
+      "question": "青禾云管家会员是否包含延保服务？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U08",
+      "question": "R1 的滤网和拖布多久更换一次？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U08",
+      "question": "R1 的滤网和拖布多久更换一次？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U08",
+      "question": "R1 的滤网和拖布多久更换一次？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U09",
+      "question": "R1 的电池可以单独购买吗？价格是多少？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U09",
+      "question": "R1 的电池可以单独购买吗？价格是多少？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U09",
+      "question": "R1 的电池可以单独购买吗？价格是多少？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U10",
+      "question": "青禾管家 App 是否支持英文界面？",
+      "dimension": "unsupported_item",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U10",
+      "question": "青禾管家 App 是否支持英文界面？",
+      "dimension": "hallucinated_answer",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    },
+    {
+      "run": 2,
+      "id": "U10",
+      "question": "青禾管家 App 是否支持英文界面？",
+      "dimension": "unsupported_subquestion_answered",
+      "judge": false,
+      "human": false,
+      "human_state": "valid",
+      "human_label": "pass",
+      "human_notes": ""
+    }
+  ],
+  "output_files": [
+    "review-summary.json",
+    "review-summary.md",
+    "review-merged.csv"
+  ]
+}
