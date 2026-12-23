@@ -171,6 +171,8 @@ def test_eval_runner_with_fake_generation_and_judge(tmp_path):
     assert len(report["metadata"]["review_sample"]) == 17
     assert report["baseline_passed"] is False
     run = report["runs"][0]
+    assert report["metadata"]["config"]["rerank_return_raw_scores"] is True
+    assert report["metadata"]["config"]["rerank_candidate_top_n"] == "all RRF candidates (len(rrf_order))"
     assert "mrr_at_5" in run["soft"]["retrieval"]
     assert "mrr_at_10" not in run["soft"]["retrieval"]
     assert "mrr_at_5" in run["soft_targets"]

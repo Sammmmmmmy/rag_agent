@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     zhipu_embedding_dim: int = 2048
     zhipu_embedding_batch_size: int = 64
     zhipu_rerank_model: str = "rerank"
+    zhipu_rerank_return_raw_scores: bool = True
     zhipu_timeout_s: float = 60.0
 
     # Storage

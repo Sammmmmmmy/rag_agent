@@ -237,6 +237,7 @@ class ZhipuRerankClient(_ZhipuBase):
                 "query": query,
                 "documents": documents,
                 "top_n": max(1, top_n),
+                "return_raw_scores": self.settings.zhipu_rerank_return_raw_scores,
             },
         )
         results = payload.get("results")

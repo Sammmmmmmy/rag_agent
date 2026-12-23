@@ -36,11 +36,13 @@ class FakeReranker:
     def __init__(self, *, fail: bool = False):
         self.fail = fail
         self.calls = 0
+        self.last_top_n = 0
 
     def rerank(
         self, query: str, documents: list[str], top_n: int
     ) -> list[tuple[int, float]]:
         self.calls += 1
+        self.last_top_n = top_n
         if self.fail:
             raise RuntimeError("fake rerank failure")
         count = min(top_n, len(documents))

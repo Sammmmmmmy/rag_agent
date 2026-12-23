@@ -6,6 +6,7 @@ import zipfile
 import pytest
 
 from app.container import build_services
+from app.services.clients import ZhipuRerankClient
 from app.services.ingestion import (
     DocumentConflictError,
     IncomingFile,
@@ -123,3 +124,71 @@ def test_rerank_failure_falls_back_to_rrf(tmp_path):
     assert result.hits
     assert result.rerank_error is not None
     assert result.hits[0].rerank_score is None
+
+
+class TieReranker:
+    """Return all candidates with the same score in reverse index order."""
+
+    def __init__(self):
+        self.top_ns: list[int] = []
+
+    def rerank(
+        self, query: str, documents: list[str], top_n: int
+    ) -> list[tuple[int, float]]:
+        self.top_ns.append(top_n)
+        count = min(top_n, len(documents))
+        return [(index, 1.0) for index in reversed(range(count))]
+
+
+def test_rerank_requests_all_candidates_and_breaks_ties_with_rrf_order(tmp_path):
+    defs = [
+        IncomingFile("refund.md", REFUND_V1.encode()),
+        IncomingFile("plan.md", PLAN.encode()),
+    ]
+    rrf_services = build_services(
+        make_settings(tmp_path / "rrf", rerank_enabled=False),
+        chat_client=FakeChatClient(),
+        embedding_client=HashingEmbedder(),
+        rerank_client=FakeReranker(),
+    )
+    rrf_services.documents.import_files(defs)
+    rrf_result = rrf_services.retrieval.search(
+        rrf_services.retrieval.snapshot(), "退款 到账"
+    )
+    expected = [(hit.chunk.doc_name, hit.chunk.char_start) for hit in rrf_result.hits]
+
+    reranker = TieReranker()
+    services = build_services(
+        make_settings(tmp_path / "tie", rerank_enabled=True),
+        chat_client=FakeChatClient(),
+        embedding_client=HashingEmbedder(),
+        rerank_client=reranker,
+    )
+    services.documents.import_files(defs)
+    result = services.retrieval.search(services.retrieval.snapshot(), "退款 到账")
+
+    assert [(hit.chunk.doc_name, hit.chunk.char_start) for hit in result.hits] == expected
+    assert reranker.top_ns == [len(services.retrieval.snapshot().chunks)]
+    assert result.hits[0].rrf_rank == 1
+    assert all(hit.rerank_score == 1.0 for hit in result.hits)
+
+
+def test_zhipu_rerank_requests_raw_scores_and_all_candidates(tmp_path, monkeypatch):
+    settings = make_settings(tmp_path)
+    assert settings.zhipu_rerank_return_raw_scores is True
+    client = ZhipuRerankClient(settings)
+    captured: dict[str, object] = {}
+
+    def fake_post(path: str, payload: dict[str, object]) -> dict[str, object]:
+        captured["path"] = path
+        captured["payload"] = payload
+        return {"results": [{"index": 0, "relevance_score": 26.28125}]}
+
+    monkeypatch.setattr(client, "_post", fake_post)
+    result = client.rerank("query", ["doc a", "doc b"], 2)
+    assert result == [(0, 26.28125)]
+    assert captured["path"] == "/rerank"
+    payload = captured["payload"]
+    assert isinstance(payload, dict)
+    assert payload["return_raw_scores"] is True
+    assert payload["top_n"] == 2

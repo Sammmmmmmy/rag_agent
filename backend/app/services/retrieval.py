@@ -234,20 +234,29 @@ class RetrievalService:
             documents = [snapshot.chunks[index].embedding_text for index in rrf_order]
             try:
                 reranked = self.reranker.rerank(
-                    query, documents, self.settings.retrieval_top_k
+                    query, documents, len(rrf_order)
                 )
-                seen: set[int] = set()
+                valid: list[tuple[int, float]] = []
                 for local_index, score in reranked:
                     if (
                         not isinstance(local_index, int)
                         or local_index < 0
                         or local_index >= len(rrf_order)
-                        or local_index in seen
                     ):
+                        continue
+                    valid.append((local_index, float(score)))
+                # A reranker can return ties (the default Zhipu relevance score is
+                # often saturated at 1.0). Sorting with local_index makes the RRF
+                # order the deterministic tie-break and does not depend on API
+                # response order.
+                valid.sort(key=lambda pair: (-pair[1], pair[0]))
+                seen: set[int] = set()
+                for local_index, score in valid:
+                    if local_index in seen:
                         continue
                     seen.add(local_index)
                     selected.append(
-                        (rrf_order[local_index], len(selected) + 1, float(score))
+                        (rrf_order[local_index], len(selected) + 1, score)
                     )
                     if len(selected) >= self.settings.retrieval_top_k:
                         break

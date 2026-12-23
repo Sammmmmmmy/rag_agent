@@ -1057,6 +1057,8 @@ def run_evaluation(
         "embedding_model": services.settings.zhipu_embedding_model,
         "rerank_model": services.settings.zhipu_rerank_model,
         "rerank_enabled": services.settings.rerank_enabled,
+        "rerank_return_raw_scores": services.settings.zhipu_rerank_return_raw_scores,
+        "rerank_candidate_top_n": "all RRF candidates (len(rrf_order))",
         "chunk_target_chars": services.settings.chunk_target_chars,
         "chunk_max_chars": services.settings.chunk_max_chars,
         "chunk_overlap_chars": services.settings.chunk_overlap_chars,
