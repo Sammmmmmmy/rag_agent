@@ -30,7 +30,7 @@
 ## 已实现能力
 
 - 有界检索 Agent：单次问答最多 3 次有效 `search_kb`、最多 5 次工具调用尝试，超限不再执行。
-- 混合检索：智谱 Embedding-3 + BM25 + RRF + 智谱 rerank；rerank 失败时回退到 RRF 并记录 `rerank_error`。
+- 混合检索：智谱 Embedding-3 + BM25 + RRF + 智谱 rerank；rerank 失败时回退到 RRF 并记录 `rerank_error`；rerank 排序优化调研见 [docs/research/rerank-optimization.md](docs/research/rerank-optimization.md)。
 - Agent 自主检索 → 同一 Agent 基于全部检索命中生成最终答案 → 确定性引用校验 → 一次独立最终审核 → 最终展示。
 - 最终答案的每条 item 必须引用本次真实检索命中；引用粒度为检索 hit/chunk，一个 chunk 只有一个引用编号，引用原文就是该 chunk 原文。独立最终审核逐条检查支持性、问题相关性和整体充足度；无可靠内容时输出“不知道”。
 - SQLite WAL + 进程内 NumPy 索引；文档替换/删除在同一事务中完成并重建索引。
