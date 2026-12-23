@@ -3,11 +3,13 @@
 | 项目 | 内容 |
 | --- | --- |
 | 日期 | 2026-12-23 |
-| 状态 | 研究建议稿；未修改应用代码、评测集、基线产物或配置 |
+| 状态 | 研究建议稿已进入 P0 实现与验证；P0 新基线因 U07 拒答硬门禁失败，未验收 |
 | 范围 | 10 篇自造 Markdown、41 个 chunk；30 题评测集，其中 20 道可回答（18 完整 + 2 部分） |
 | 当前检索 | Zhipu `embedding-3` dense top-20 + jieba BM25 top-20 → RRF(k=60) top-20 → Zhipu `rerank` → final top-5 |
 | 输入 | [retrieval.py](../../backend/app/services/retrieval.py)、[clients.py](../../backend/app/services/clients.py)、[chunking.py](../../backend/app/services/chunking.py)、[config.py](../../backend/app/config.py)、[report.json](../../artifacts/eval-baseline/results/20261223T093245Z/report.json)、[retrieval_research.json](../../data/runtime/retrieval_research.json)、[retrieval_research2.json](../../data/runtime/retrieval_research2.json)、[rag_eval_set.yaml](../../data/eval/rag_eval_set.yaml) |
 
+> **实现结果更新（2026-12-23）**：P0 已实现（commit `a8a3446`）：`return_raw_scores=true`、请求全部 RRF 候选分数、按 `(-score, rrf_rank)` tie-break。离线 direct A/B 为 Hit@5 20/20、MRR@5 1.000、nDCG@5 0.994，Q01/Q15 恢复；但 30 题 × 2 轮自动基线因 U07“会员是否包含延保”被回答并引用 distractor 片段，触发「不足文档零展示」硬门禁（1/5，两次），`baseline_passed=false`。该结果未验收，旧基线仍是当前验收版本。下一步需要窄范围拒答修复：命中只列相邻权益、未明确说明被问事项时，不能用“未提及”作答；Final Auditor 对应判不足。详见 [P0 归档结果](../../artifacts/eval-baseline/results/20261223T102133Z/README.md)。
+>
 > **结论先行**：当前 direct-retrieval 的 2 题损失（Q01、Q15）不是 RRF 召回失败，也不是 required chunk 在重排模型下语义明显更差；最直接的证据是 required chunk 的 rerank 分数被归一化到 1.0，与大量候选并列，排序被 tie 顺序决定。官方 `/rerank` 提供 `return_raw_scores`；本笔记的临时探针显示，启用原始分数后，同一 20 道题上 Hit@5 20/20、MRR@5 1.0、nDCG@5 0.9939。该结果属于同一评测集上的 in-sample 诊断，不是已验证的基线。首要建议是**先用原始分数解决分数分辨率/并列问题，并保留 RRF 作为确定性 tie-break；不要先换模型、改 chunk 表示或扩大候选深度。**
 >
 > **模型名核验**：官方 `/paas/v4/rerank` 的 OpenAPI 中 `model` 枚举只有 `rerank`；`GLM-rerank` / `GLM-rerank-pro` 出现在托管知识库的计费和 FAQ 中，没有找到它们作为独立 `/rerank` 模型参数的官方说明。本仓库用 `rerank-pro` 调 `/rerank` 无可用结果，与“模型名不在该端点支持范围”一致；不能据此判断模型强弱。详见 [1][2][3]。

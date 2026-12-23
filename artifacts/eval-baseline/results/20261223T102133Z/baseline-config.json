@@ -1,0 +1,30 @@
+{
+  "application_commit": "a8a3446",
+  "status": "p0_attempt_failed_hard_gate_not_accepted",
+  "eval_set_version": "1.0.0",
+  "mrr_report_field": "mrr_at_5",
+  "retrieval": {
+    "rerank_model": "rerank",
+    "rerank_return_raw_scores": true,
+    "rerank_candidate_top_n": "all RRF candidates (len(rrf_order))",
+    "retrieval_candidates": 20,
+    "retrieval_top_k": 5,
+    "rrf_k": 60,
+    "tie_break": "(-score, rrf_rank)",
+    "fallback": "RRF top-5 on rerank error"
+  },
+  "result": {
+    "baseline_passed": false,
+    "runs": 2,
+    "hard_gate_failure": "insufficient_docs_displayed (U07, 1/5 both runs)",
+    "soft": {
+      "hit_at_5": 20,
+      "ndcg_at_5": 0.9938607657669024,
+      "mrr_at_5": 1.0,
+      "full_point_correct": 18,
+      "refusal_accuracy": 9
+    }
+  },
+  "human_review": "not_performed_per_request",
+  "previous_accepted_baseline": "20261223T093245Z"
+}

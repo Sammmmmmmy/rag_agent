@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "run_id": "20261223T102133Z",
+  "status": "p0_attempt_failed_hard_gate_not_accepted",
+  "baseline_passed": false,
+  "application_commit": "a8a3446",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "c1dd938c97a4b3ad6df57c26da09bc60efa259708ae24f98a82d15492cb7991b",
+      "bytes": 1830
+    },
+    {
+      "path": "baseline-config.json",
+      "sha256": "f48c396b85af412cd3bf1a992ff6980f39f2013f5c6a15c3d49b3522d8958220",
+      "bytes": 880
+    },
+    {
+      "path": "eval.db",
+      "sha256": "264a65c00bea8c4b38cbad17eab85d2c40773709c125b2233e3aa9b74bedae9e",
+      "bytes": 1650688
+    },
+    {
+      "path": "report.json",
+      "sha256": "71175ff9a9f55cfe3bcfae14b46fba71a81c28c910e62b9625f899bd2df8f12e",
+      "bytes": 531194
+    },
+    {
+      "path": "report.md",
+      "sha256": "98b1cbaa230b94410d7d061d20a920562358e170f7c07c26412c25de1db5b22f",
+      "bytes": 5977
+    },
+    {
+      "path": "review-run-1.csv",
+      "sha256": "7d46bf4756520d4eebb8618c864a9b99a772a08229223a624c63b8f6f7240054",
+      "bytes": 17593
+    },
+    {
+      "path": "review-run-2.csv",
+      "sha256": "5ac09af5f8fcad02993550db26aeb5f7c48008f441bb85fb2c79c1eec9a28301",
+      "bytes": 16509
+    },
+    {
+      "path": "traces.jsonl",
+      "sha256": "cbf5807df1dc61e648d7c54d3684b5fc094b7483a23cde98fb4696311eb18794",
+      "bytes": 900590
+    }
+  ],
+  "note": "P0 raw rerank attempt, failed U07 insufficient-docs hard gate; not accepted. Human review not performed. Old accepted baseline remains 20261223T093245Z."
+}

@@ -313,3 +313,14 @@
 - 人工复核状态：**已完成并通过**。41/41 行 pass、无 issue/uncertain；硬门禁 judge-人工 72/72 一致，原始一致率 1.000，Cohen's κ 因缺少阳性样本为 n/a；无分歧、无 flag。复核定稿见 [review-summary.md](../artifacts/eval-baseline/results/20261223T093245Z/review-summary.md)。
 - Q04 人工复核为 pass，备注为“问题只问售价是否包含安装服务，未询问具体售价，2499 元不作为本题必需要点”。自动 judge 的 19/20 与 0.983 属于评测集 Q04 rubrics 过指定；正式自动报告不改，人工结论为准。若未来要对齐自动指标，建议新建评测集版本（如 v1.0.1）修正 Q04 并重跑，不修改本次基线。
 - 最终结论：硬门禁与人工复核均通过；软目标 3 项（Hit@5 / nDCG@5 / MRR@5）未达阈值，作为后续检索排序优化项记录。
+
+
+## 6. P0 rerank 尝试（未通过，未验收）
+
+- 尝试版本：`20261223T102133Z`，应用代码 commit `a8a3446`；沿用评测集 v1.0.0，未做人工复核。
+- 离线 direct A/B：Hit@5 20/20、MRR@5 1.000、nDCG@5 0.994（Q01/Q15 恢复；Q04 直接检索改善）。
+- 30 题 × 2 轮端到端基线：`baseline_passed=false`。硬门禁「不足文档零展示」两次均为 1/5（U07）；其他硬门禁通过，run_error=0。
+- U07（会员是否包含延保）：原基线拒答，P0 把会员权益 distractor 片段排前，最终回答输出“未提及包含延保”并引用该片段，被判 `expected_action_mismatch` + `distractor_evidence_displayed`。
+- 软目标：Hit@5 20/20、nDCG@5 0.994、MRR@5 1.000、full_point_correct 18/20、refusal_accuracy 9/10。
+- 结论：P0 修复了检索排序，但引入拒答硬门禁回归；不修改 / 不覆盖旧基线，P0 不作为新验收基线。需要窄范围拒答修复并通过新的 2-run 基线后再验收。
+- 归档：[artifacts/eval-baseline/results/20261223T102133Z/](../artifacts/eval-baseline/results/20261223T102133Z/)。
