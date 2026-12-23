@@ -860,7 +860,7 @@ def _write_review_sheet(
 
 def _render_markdown(report: dict[str, Any]) -> str:
     lines: list[str] = []
-    lines.append("# 青禾知识库问答评测报告")
+    lines.append("# 客服知识库问答评测报告")
     lines.append("")
     lines.append(f"- 评测集：{report['metadata']['eval_set_name']} v{report['metadata']['eval_set_version']}")
     lines.append(f"- 生成时间（UTC）：{report['metadata']['generated_at']}")
@@ -958,7 +958,7 @@ def _render_markdown(report: dict[str, Any]) -> str:
     lines.append("## 声明与局限")
     lines.append("")
     lines.append(
-        "本报告基于 30 道自建题、10 篇自造文档和给定知识库快照；生成、证据/陈述校验与离线 judge "
+        "本报告基于 30 道自建题、10 篇自造文档和给定知识库快照；最终答案生成、最终审核与离线 judge "
         "均使用同一模型家族，存在同源自我偏好风险；样本小、只有 2 次基线和 1 名复核者，"
         "结果不能外推为真实客服总体性能。任何模型、提示、切分、检索配置或评测集变化都应重跑。"
     )
