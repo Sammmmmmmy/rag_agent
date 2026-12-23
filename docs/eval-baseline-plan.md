@@ -5,7 +5,7 @@
 | 状态 | **待评审，尚未执行** |
 | 版本 | 1.0 |
 | 日期 | 2026-12-23 |
-| 应用/评测代码 commit | `62eda7a5a521e4e0ef0f4b441fba122712942866` |
+| 应用/评测代码 commit | `7d793df568389a07ca8ad669a712a86d2624bd08` |
 | 评测集 | 青禾扫拖机器人 R1 客服知识库评测集 v1.0.0 |
 | 评测集 SHA-256 | `90932291688f3b13be160bc6760a20edb40520b79974afaf7fe1c62d327df747` |
 | 文档 | 10 篇，`data/demo_docs/` |
@@ -212,9 +212,22 @@
   - `U09`：全部不可回答 — R1 的电池可以单独购买吗？价格是多少？
   - `U10`：全部不可回答 — 青禾管家 App 是否支持英文界面？
 - 再加全部自动异常题：硬门禁失败、预期动作不符、检索未命中/证据未找全、达到 3 轮上限、答案/引用低分、judge 投票分歧、run_error 等。异常题清单由评测脚本写进 `review-run-*.csv`。
-- 复核材料：每轮 `review-run-<n>.csv`，包含最终答案、引用、gate 多数票、要点覆盖、异常原因、Trace 入口、`human_label` / `human_notes` 空列。
+- 复核材料：每轮 `review-run-<n>.csv`，包含最终答案、引用、gate 多数票、要点覆盖、异常原因、Trace 入口，以及待填的人工列。
 - 复核关注：自动判断与原文证据是否一致、拒答是否合理、部分题是否只回答了有依据的部分、是否展示了不足文档、引用是否可回到原文。
-- 复核表由运行脚本生成；当前 runner 不自动合并人工标签、不自动计算 Cohen's κ。若评审要求自动生成 judge-human 一致率/κ 或自动合并表，需在开跑前补充一个复核汇总脚本；否则以复核表人工填写并在结果归档中注明口径。**这一点请在评审时确认。**
+- 复核字段：
+  - `human_label`：`pass` / `issue` / `uncertain`，每行必填，表示整体复核结论；
+  - `human_unsupported_item`、`human_hallucinated_answer`、`human_unsupported_subquestion_answered`：对 `gate_majority` 非空的行，按三个硬门禁维度填 `0` / `1` / `uncertain`；
+  - `human_notes`：分歧或判断理由。
+- 已补充复核汇总脚本 [scripts/summarize_review.py](../scripts/summarize_review.py)。复核完成后执行：
+
+  ```bash
+  .venv/bin/python scripts/summarize_review.py --input-dir data/runtime/eval/<UTC时间戳>
+  ```
+
+- 脚本只读取 `review-run-*.csv`，不修改人工填写的原表，输出：
+  - `review-merged.csv`：合并并标准化人工标签；
+  - `review-summary.json` / `review-summary.md`：按 Run 和合并口径逐维度报告原始一致率、Cohen's κ、TN/FP/FN/TP，列出分歧案例。
+- 默认规则：原始一致率低于 `0.85`，或同一维度同向分歧（FP 或 FN）达到 `2` 题，标记为需先修 judge/rubric 后重跑。脚本会同时给出 `passed` 和退出码；`uncertain`、整体 `issue` 也会使 `passed` 为否，需复核人处理后才能通过。脚本的 `passed` 仅表示复核口径通过，不替代自动基线 `baseline_passed`。
 
 ### 3.7 产出
 
@@ -230,6 +243,8 @@
 - `review-run-1.csv`
 - `review-run-2.csv`
 - `eval.db`
+- `review-merged.csv`（复核后由 `scripts/summarize_review.py` 生成）
+- `review-summary.json` / `review-summary.md`（复核后生成）
 
 评审通过后执行：
 
@@ -251,7 +266,7 @@
 - [ ] `eval_set` SHA-256 与本文档一致；
 - [ ] 10 篇文档 SHA-256 与 `baseline-config.json` 一致；
 - [ ] 评测集仍为 30 题：18 完全 / 2 部分 / 10 不可回答；
-- [ ] 明确人工复核统计口径（手工汇总或先补自动合并脚本）；
+- [ ] 确认 `scripts/summarize_review.py` 可用，复核人知道人工标签字段；
 - [ ] 确认两次运行都保留，不挑选最好结果。
 
 ### 3.9 风险与限制
@@ -271,6 +286,6 @@
 - 基础复核样本 17/30 + 全部异常题、1 名复核者；
 - 使用当前 Agent + Final Auditor 链路和当前 judge 配置；
 - 评测产出归档到 `artifacts/eval-baseline/results/`；
-- 人工复核统计口径（或开跑前补充脚本）。
+- 使用 `scripts/summarize_review.py` 汇总复核表并计算 judge-人工一致率/κ。
 
 评审通过后，按第 3.8 节检查并执行第 3.7 节命令；执行前不再改评测数据。

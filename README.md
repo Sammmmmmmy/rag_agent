@@ -163,7 +163,7 @@ cd frontend
 pnpm exec vitest run
 ```
 
-当前包含：后端 29 个测试（分块、入库/检索、hit 级引用校验、问答链路、API、评测指标与 runner），前端 5 个组件测试。真实 API 功能 E2E 已完成；30 题基线尚未执行。
+当前包含：后端 31 个测试（分块、入库/检索、hit 级引用校验、问答链路、API、评测指标与 runner），前端 5 个组件测试。真实 API 功能 E2E 已完成；30 题基线尚未执行。
 
 ## 离线评测
 
@@ -177,7 +177,7 @@ pnpm exec vitest run
 - 评测集为 [data/eval/rag_eval_set.yaml](data/eval/rag_eval_set.yaml)：18 道完全可回答、2 道部分可回答、5 道无相关内容、5 道相关但不足。
 - 报告输出到 `data/runtime/eval/<UTC时间>/`，包含 `report.json`、`report.md`、`traces.jsonl`、每轮 `review-run-*.csv` 和评测数据库。
 - 每个门禁相关 0/1 判定独立调用 3 次取多数；答案要点和 claim 支持由独立 judge 提示判定。
-- 人工复核基础样本为 10 道不可回答 + 2 道部分 + 5 道分层抽取的完全可回答题，共 17 题，再叠加自动异常题。复核者只有需求方 1 人；脚本生成待填复核表，复核口径见方案。
+- 人工复核基础样本为 10 道不可回答 + 2 道部分 + 5 道分层抽取的完全可回答题，共 17 题，再叠加自动异常题。复核者只有需求方 1 人；脚本生成待填复核表，复核后运行 [scripts/summarize_review.py](scripts/summarize_review.py) 汇总并计算 judge-人工一致率/κ，口径见方案。
 
 阈值与人工复核的执行口径见 [docs/eval-baseline-plan.md](docs/eval-baseline-plan.md) 与 [docs/tech-design.md](docs/tech-design.md) 第 8 节，复核调研见 [docs/research/rag-eval-thresholds.md](docs/research/rag-eval-thresholds.md)。
 

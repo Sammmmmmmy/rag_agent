@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "prepared_not_run",
   "prepared_at": "2026-12-23T09:19:54+00:00",
-  "application_commit": "62eda7a5a521e4e0ef0f4b441fba122712942866",
+  "application_commit": "7d793df568389a07ca8ad669a712a86d2624bd08",
   "eval_script": "scripts/run_eval.py",
   "eval_set": {
     "path": "data/eval/rag_eval_set.yaml",
@@ -90,7 +90,20 @@
       "U10"
     ],
     "additional_review": "全部自动异常题，可能超出基础 17 题",
-    "reviewer_count": 1
+    "reviewer_count": 1,
+    "summary_script": "scripts/summarize_review.py",
+    "summary_command": ".venv/bin/python scripts/summarize_review.py --input-dir data/runtime/eval/<UTC timestamp>",
+    "human_label_columns": [
+      "human_label",
+      "human_unsupported_item",
+      "human_hallucinated_answer",
+      "human_unsupported_subquestion_answered",
+      "human_notes"
+    ],
+    "agreement_metric": "per-run and combined gate-dimension raw agreement, Cohen's kappa, TN/FP/FN/TP",
+    "min_agreement": 0.85,
+    "same_direction_threshold": 2,
+    "review_passed_meaning": "复核完成且无一致性/人工 issue/uncertain flag；不替代 baseline_passed"
   },
   "models": {
     "generation_model": "deepseek-flash",
@@ -135,7 +148,10 @@
       "traces.jsonl",
       "review-run-1.csv",
       "review-run-2.csv",
-      "eval.db"
+      "eval.db",
+      "review-merged.csv",
+      "review-summary.json",
+      "review-summary.md"
     ],
     "archive_after_review": "artifacts/eval-baseline/results/<UTC timestamp>/"
   },
@@ -171,6 +187,7 @@
   "notes": [
     "本文件只记录配置和方法，不包含 API Key。",
     "真实基线尚未执行，artifacts 中不应出现基线结论。",
-    "评测执行前必须核对 eval_set sha256、应用 commit 和 prompt versions。"
+    "评测执行前必须核对 eval_set sha256、应用 commit 和 prompt versions。",
+    "复核汇总脚本为 scripts/summarize_review.py；标签和一致性规则见 review 字段。"
   ]
 }

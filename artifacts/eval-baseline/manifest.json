@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T09:20:31+00:00",
+  "generated_at": "2026-12-23T09:30:49+00:00",
   "status": "prepared_not_run",
-  "application_commit": "62eda7a5a521e4e0ef0f4b441fba122712942866",
+  "application_commit": "7d793df568389a07ca8ad669a712a86d2624bd08",
   "eval_set_sha256": "90932291688f3b13be160bc6760a20edb40520b79974afaf7fe1c62d327df747",
   "artifacts": [
     {
       "path": "README.md",
-      "sha256": "722ee011e2bbbd7b8d37fa6b4c5b1e5faee48b09d5e4f690b5e7120aaa22b355",
-      "bytes": 1546
+      "sha256": "68f271e1dff90fe33d99ac1332329bb08102da18fc4ec8c15917197b4a6313b6",
+      "bytes": 1729
     },
     {
       "path": "baseline-config.json",
-      "sha256": "e13fea0b4472b104ecf07067eff4471fc4529a1a7065de13bc2309b2f6caf8f2",
-      "bytes": 5238
+      "sha256": "5bff496e5aefb3de5140eb5b15dabc3d34551fe76dae3817184e0809694ca3a3",
+      "bytes": 6070
     },
     {
       "path": "eval-evidence.csv",
@@ -48,7 +48,7 @@
   ],
   "plan": {
     "path": "../docs/eval-baseline-plan.md",
-    "sha256": "ef5d0049158fea8f1b47224973a81a7006051d13859db293f539bac62cbe578a"
+    "sha256": "d34f1c4d6f7017cce844fd88a20a63563814c8d11e140742b2dad2608c309ee3"
   },
   "note": "The real baseline has not been executed. Do not treat these review inputs as results."
 }

@@ -18,10 +18,11 @@
 | `preflight.json` | 本地预检结果；无外部 API 调用 |
 | `baseline-config.json` | 冻结配置：代码 commit、模型、分块、检索、prompt、门禁与软目标 |
 | `manifest.json` | 本目录文件的 SHA-256 清单 |
+| [scripts/summarize_review.py](../../scripts/summarize_review.py) | 复核完成后合并 review-run CSV，计算 judge-人工一致率与 Cohen's κ |
 
 约束：
 
 - 评测集权威源仍是 `data/eval/rag_eval_set.yaml`；本目录 `eval-set-v1.0.0.yaml` 是评审快照，SHA-256 必须一致。
 - 评测执行后，最终 `report.md`、`report.json`、`review-run-*.csv` 和人工复核结论归档到 `results/<UTC时间戳>/`。
 - 不在本目录保存 API Key。
-- 人工复核只由需求方 1 人完成；基础 17 题 + 全部异常题。当前 runner 生成待填复核表，不自动合并人工标签；见方案第 3.6 节的待确认项。
+- 人工复核只由需求方 1 人完成；基础 17 题 + 全部异常题。runner 生成待填复核表，复核后运行 `scripts/summarize_review.py` 汇总并计算一致率/κ，口径见方案第 3.6 节。
