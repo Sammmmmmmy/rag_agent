@@ -7,6 +7,8 @@
 | 方法 | 优先原始论文与官方 API 文档；survey 仅用于 taxonomy 并注明。全部链接访问日期均为 2026-12-23 |
 | 边界 | 仅架构调研与建议，不含业务代码；不修改其他文件 |
 
+> **后续决策（2026-12-23）**：技术方案已采用“有界 Agentic RAG + 智谱 Embedding-3 + BM25 + RRF + 智谱 rerank”；Evidence/Claim 校验与离线 judge 使用 DeepSeek `deepseek-flash`，默认关闭思考模式。本文早期的“rerank 可选”“独立校验模型”等建议已由技术方案中的最终决策覆盖；详细设计见 [tech-design.md](../tech-design.md)。
+
 ## 0. 结论摘要
 
 - **首选：有界 Agentic RAG（Bounded Agentic RAG）**。DeepSeek 通过 function calling 驱动一个只含知识库检索的工具循环，最多 3 轮；检索内部采用“标题感知分块 + dense/sparse 混合 + rerank”；最终用结构化 JSON 输出 `claims` 与引用，再由系统做 chunk 白名单、原文子串和语义支持校验。
